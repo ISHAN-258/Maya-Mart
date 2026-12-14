@@ -1,20 +1,21 @@
 /* =============================================
    MAYA MART – service-worker.js
-   Cache visited pages + assets for offline
+   Pages, JS and CSS: network first, so every update reaches customers
+   straight away; the cached copy is used only when offline.
+   Images and fonts: cache first, for speed.
+   Change CACHE_NAME whenever this file's caching rules change.
    ============================================= */
 
-const CACHE_NAME = 'maya-mart-v1';
+const CACHE_NAME = 'maya-mart-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/css/style.css',
   '/js/app.js',
   '/manifest.json',
-  'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css',
 ];
 
-// Install: cache static assets
+// Install: cache the basic shell for offline use
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS))
@@ -22,7 +23,7 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
-// Activate: clear old caches
+// Activate: delete old caches (this removes the stuck v1 files)
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -32,33 +33,46 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Fetch: network-first for API, cache-first for assets
-self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
+function putInCache(request, response) {
+  if (request.method === 'GET' && response && response.status === 200) {
+    const clone = response.clone();
+    caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+  }
+  return response;
+}
 
-  // Google Sheets API → network only (live data)
-  if (url.hostname.includes('googleapis.com') || url.hostname.includes('google.com')) {
-    event.respondWith(fetch(event.request).catch(() => new Response('', { status: 503 })));
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // Google Sheets data → network only (live prices and stock)
+  if (url.hostname === 'docs.google.com' || url.hostname.endsWith('script.google.com')) {
+    event.respondWith(fetch(req).catch(() => new Response('', { status: 503 })));
     return;
   }
 
-  // Static assets → cache first, fallback network
+  const sameOrigin = url.origin === self.location.origin;
+  const isAppFile = req.mode === 'navigate' ||
+    (sameOrigin && /\.(html|js|css|json)$/i.test(url.pathname));
+
+  // Site files → network first, fall back to cache when offline
+  if (isAppFile) {
+    event.respondWith(
+      fetch(req)
+        .then(res => putInCache(req, res))
+        .catch(() =>
+          caches.match(req).then(cached =>
+            cached || (req.mode === 'navigate' ? caches.match('/index.html') : undefined)
+          )
+        )
+    );
+    return;
+  }
+
+  // Images, fonts, icons → cache first, fall back to network
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        // Cache successful GET responses
-        if (event.request.method === 'GET' && response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        }
-        return response;
-      }).catch(() => {
-        // Offline fallback for navigation
-        if (event.request.mode === 'navigate') {
-          return caches.match('/index.html');
-        }
-      });
-    })
+    caches.match(req).then(cached => cached || fetch(req).then(res => putInCache(req, res)))
   );
 });

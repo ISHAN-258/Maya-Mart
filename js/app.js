@@ -215,6 +215,7 @@ async function initProducts() {
           buildCategoryGrid();
           applyFiltersAndRender();
           showLoading(false);
+          syncCartPrices();
           handleDeepLink();
           return;
         }
@@ -235,6 +236,7 @@ async function initProducts() {
     buildCategoryGrid();
     applyFiltersAndRender();
     showLoading(false);
+    syncCartPrices();
     handleDeepLink();
   } catch(e) {
     console.error('Load failed:', e);
@@ -879,6 +881,28 @@ function changeCartQty(id, delta) {
   updateMobileBar();
 }
 
+// Cart items keep the price from when they were added. When fresh product
+// data loads, update them so the order total uses today's sheet price.
+function syncCartPrices() {
+  if (!cart.length || !allProducts.length) return;
+  let changed = false;
+  cart.forEach(item => {
+    const p = allProducts.find(x => x.id === item.id);
+    if (!p) return;
+    const latest = p.sale_price || p.price;
+    if (latest !== item.price) { item.price = latest; changed = true; }
+  });
+  if (changed) {
+    saveCart();
+    if (typeof renderCartPanel === 'function') renderCartPanel();
+  }
+}
+
+// Round to paise so totals never show things like ₹42.900000000000006
+function fmtMoney(n) {
+  return (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
 function getCartQty(id) {
   const item = cart.find(i => i.id === id);
   return item ? item.qty : 0;
@@ -1147,7 +1171,7 @@ function renderCartPanel() {
            onerror="this.src=getCatFallbackSvg(this.dataset.cat,this.dataset.pid);this.onerror=null" />
       <div class="cart-item-info">
         <div class="cart-item-name">${escHtml(item.title)}</div>
-        <div class="cart-item-price">${item.price > 0 ? `₹${item.price}` : 'Confirm price'}</div>
+        <div class="cart-item-price">${item.price > 0 ? `₹${fmtMoney(item.price)}` : 'Confirm price'}</div>
       </div>
       <div class="cart-item-right">
         <button class="cart-item-remove-btn" data-id="${escHtml(item.id)}" aria-label="Remove item" title="Remove">
@@ -1185,7 +1209,7 @@ function renderCartPanel() {
     footer.innerHTML = `
       <div class="cart-total">
         <span>Total</span>
-        <strong>${sum > 0 ? `₹${sum}` : 'Confirm with store'}</strong>
+        <strong>${sum > 0 ? `₹${fmtMoney(sum)}` : 'Confirm with store'}</strong>
       </div>
       <div class="cart-total-mrp">MRP prices · final amount confirmed by store</div>
       <div style="display:flex;gap:8px;">
@@ -1242,11 +1266,11 @@ function renderCartPanel() {
 
       // IMPROVED: full product detail in WA message
       const lines = cart.map(i =>
-        `• ${i.title}\n  ID: ${i.id} | Qty: ${i.qty}${i.price > 0 ? ` | ₹${i.price} × ${i.qty} = ₹${i.price * i.qty}` : ''}`
+        `• ${i.title}\n  ID: ${i.id} | Qty: ${i.qty}${i.price > 0 ? ` | ₹${fmtMoney(i.price)} × ${i.qty} = ₹${fmtMoney(i.price * i.qty)}` : ''}`
       ).join('\n');
       const orderType = deliveryMode === 'delivery' ? 'Home Delivery 🚚' : 'Store Pickup 🏪';
       const addrLine  = deliveryMode === 'delivery' ? `\nAddress: ${address}` : '';
-      const msg = `🛒 *Maya Mart Order*\n\nOrder Type: ${orderType}\nName: ${name}${addrLine}\n\n*My Order:*\n${lines}\n\n${sum > 0 ? `*Total (MRP): ₹${sum}*` : 'Please confirm prices.'}`;
+      const msg = `🛒 *Maya Mart Order*\n\nOrder Type: ${orderType}\nName: ${name}${addrLine}\n\n*My Order:*\n${lines}\n\n${sum > 0 ? `*Total (MRP): ₹${fmtMoney(sum)}*` : 'Please confirm prices.'}`;
 
       // Save to order history
       saveOrderToHistory(cart, sum, deliveryMode, name, address);
