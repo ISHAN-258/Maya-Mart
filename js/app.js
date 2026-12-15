@@ -14,46 +14,22 @@
 'use strict';
 
 const CONFIG = {
-  SHEET_ID:    '1dDM4IZnsjaXXnk3ODuFdzXYPmem-_zcIBC_4JwF6ZzQ',
+  // New catalog workbook (Marg ERP → REFINED MASTER → 'mayamartmau.in' feed).
+  // The whole storefront reads ONE tab; category, brand and Hindi columns come from it.
+  SHEET_ID:    '1D_ksWAPlSRWVZgz3kaQi3-k8MygM-wxjZnkYLu1Dum0',
   WA_NUMBER:   '919278224984',
   PAGE_SIZE:   40,
   DEBOUNCE_MS: 320,
   RECENT_MAX:  10,
   STORE_NAME:  'Maya Mart',
   BATCH_SIZE:  5,
-  CACHE_KEY:   'mm_products_v6',
+  CACHE_KEY:   'mm_products_v7',
   CACHE_TTL:   30 * 60 * 1000,
 
-  PRODUCT_SHEETS: [
-    'pkt SPICES','FITNESS','SPICES','GRAIN LEGUMES',
-    'EDIBLE OIL','DRY FRUITS','PKT','DEEP FREZZER',
-    'SNACKS','COOKIES','PASTA MAKING PRODUCTS',
-    'TEA','DETERGENT','EXTRA','COSMETICS',
-    'BABY PRODUCTS','CLEANER','HAIR','SOAP','TOOTH PASTE'
-  ],
+  PRODUCT_SHEETS: ['mayamartmau.in'],
 
-  SHEET_CATEGORY: {
-    'pkt SPICES':           'SPICES',
-    'SPICES':               'SPICES',
-    'FITNESS':              'FITNESS',
-    'GRAIN LEGUMES':        'GRAINS & PULSES',
-    'EDIBLE OIL':           'OILS & GHEE',
-    'DRY FRUITS':           'DRY FRUITS',
-    'PKT':                  'STAPLES',
-    'DEEP FREZZER':         'FROZEN',
-    'SNACKS':               'SNACKS',
-    'COOKIES':              'BISCUITS & COOKIES',
-    'PASTA MAKING PRODUCTS':'NOODLES & SAUCES',
-    'TEA':                  'TEA & COFFEE',
-    'DETERGENT':            'DETERGENT',
-    'EXTRA':                'GENERAL',
-    'COSMETICS':            'COSMETICS',
-    'BABY PRODUCTS':        'BABY CARE',
-    'CLEANER':              'CLEANERS',
-    'HAIR':                 'HAIR CARE',
-    'SOAP':                 'SOAPS',
-    'TOOTH PASTE':          'ORAL CARE',
-  }
+  // Rows still waiting to be mapped in CATEGORY MAP are not shown on the site
+  HIDDEN_CATEGORIES: ['UNCATEGORIZED STAGING'],
 };
 
 const CAT_ICONS = {
@@ -76,6 +52,17 @@ const CAT_ICONS = {
   'SOAPS':               ['🧼','🫧','🌸','💧','✨','🪷','🛁','🌿'],
   'ORAL CARE':           ['🪥','✨','💧','😁','🌿','🦷','💊','🌊'],
   'FITNESS':             ['💪','🏋️','🥗','🧃','⚡','🏃','🥤','💊'],
+  // categories of the new catalog feed
+  'GROCERY & KITCHEN':          ['🌾','🫘','🧂','🫙','🍚','🌶️','🧈','🥫'],
+  'PERSONAL CARE':              ['🧴','🧼','🪥','💇','💄','🫧','✨','🪒'],
+  'SNACKS & MUNCHIES':          ['🍿','🥨','🍪','🧆','🍘','🥜','🍟','🌽'],
+  'CLEANING & HOUSEHOLD':       ['🧹','🧽','🫧','🪣','🧴','🧼','✨','🏠'],
+  'POOJA NEEDS':                ['🪔','🕉️','🌼','🔔','🪷','🧿','🌺','✨'],
+  'PACKAGED & INSTANT FOOD':    ['🍜','🥫','🍝','🍲','🥣','🍱','🫕','📦'],
+  'BREAKFAST & BEVERAGES':      ['☕','🍵','🥣','🧃','🥛','🍯','🫖','🥤'],
+  'SWEETS & CHOCOLATES':        ['🍫','🍬','🍭','🍩','🧁','🍮','🎂','🍡'],
+  'HEALTH & WELLNESS':          ['💊','🌿','🩹','💪','🍯','🧃','⚕️','🥗'],
+  'ELECTRONICS & ELECTRICALS':  ['🔌','💡','🔋','🔦','📱','🎧','⚡','🔧'],
   'DEFAULT':             ['🛒','📦','🏪','🛍️','🎁','🏬','🧺','🪣'],
 };
 
@@ -314,7 +301,6 @@ async function fetchSheet(sheetName, retries = 2) {
 // PARSING
 // ============================================================
 function parseSheet(table, sheetName) {
-  const category = CONFIG.SHEET_CATEGORY[sheetName] || 'GENERAL';
   const colMap = {};
   table.cols.forEach((col, i) => {
     const label = (col.label || '').toLowerCase().trim()
@@ -329,29 +315,25 @@ function parseSheet(table, sheetName) {
   const get = (row, key) => {
     const idx = colMap[key];
     if (idx === undefined || !row.c[idx]) return '';
-    const v = row.c[idx].v;
+    const cell = row.c[idx];
+    const v = cell.v;
     return v !== null && v !== undefined ? String(v).trim() : '';
   };
 
   const products = [];
   table.rows.forEach(row => {
     if (!row.c || row.c.every(c => !c || !c.v)) return;
-    const id    = get(row, 'id');
+    // Sheets drops values whose type differs from most of the column (e.g. numeric
+    // ids among "A00906"-style ids), so fall back to the id inside the link column.
+    const link  = get(row, 'link');
+    const linkId = (link.match(/[?&]product=([^&#]+)/) || link.match(/([A-Za-z]?\d+)\s*$/) || [])[1] || '';
+    const id    = get(row, 'id').replace(/\.0$/, '') || decodeURIComponent(linkId);
     const title = get(row, 'title') || get(row, 'item_name');
     if (!id || !title) return;
     if (title.toLowerCase() === 'title' || title.toLowerCase() === 'item name') return;
 
-    const rawImage = get(row, 'image_link') || get(row, 'image_url') || '';
-    const image = rawImage.startsWith('http')
-      ? rawImage
-      : getCatFallbackSvg(category, id, title);
-
-    const rawPrice     = get(row, 'price') || get(row, 'mrp') || get(row, 'mro') || get(row, 'rate') || '';
-    const rawSalePrice = get(row, 'sale_price') || get(row, 'sale') || '';
-    const price        = parseFloat(rawPrice.replace(/[^0-9.]/g, '')) || 0;
-    const salePrice    = rawSalePrice ? (parseFloat(rawSalePrice.replace(/[^0-9.]/g, '')) || 0) : 0;
-    const availRaw     = (get(row, 'availability') || 'IN STOCK').toUpperCase();
-    const available    = availRaw.includes('IN') && !availRaw.includes('OUT');
+    const category = (get(row, 'main_category') || 'GENERAL').toUpperCase();
+    if (CONFIG.HIDDEN_CATEGORIES.includes(category)) return;
 
     const showCol = colMap['show_on_website'];
     if (showCol !== undefined) {
@@ -359,15 +341,28 @@ function parseSheet(table, sheetName) {
       if (showVal === 'FALSE' || showVal === 'NO') return;
     }
 
-    const barcode = get(row, 'barcode') || get(row, 'ean') || '';
-    const desc    = get(row, 'description') || '';
-    const displayPrice = salePrice > 0 ? Math.min(price, salePrice) : price;
+    const rawImage = get(row, 'image_link') || '';
+    const image = rawImage.startsWith('http') ? rawImage : getCatFallbackSvg(category, id, title);
+
+    const price     = parseFloat(get(row, 'price').replace(/[^0-9.]/g, '')) || 0;
+    const salePrice = parseFloat(get(row, 'sale_price').replace(/[^0-9.]/g, '')) || 0;
+    // feed uses in_stock / out_of_stock; also accept the old "IN STOCK" text
+    const availRaw  = (get(row, 'availability') || 'in_stock').toUpperCase().replace(/[_\s]+/g, ' ');
+    const stockQty  = parseFloat(get(row, 'stock_quantity'));
+    const available = availRaw.startsWith('IN') && !(stockQty <= 0);
+    const displayPrice = salePrice > 0 && price > 0 ? Math.min(price, salePrice) : (salePrice || price);
 
     products.push({
-      id: String(id), title, description: desc,
-      price, sale_price: displayPrice,
+      id: String(id), title,
+      title_hi: get(row, 'title_hi'),
+      description: get(row, 'description'),
+      price: price || displayPrice, sale_price: displayPrice,
       availability: available ? 'IN STOCK' : 'OUT OF STOCK',
-      image, barcode, category, sheet: sheetName,
+      image, barcode: get(row, 'gtin') || get(row, 'barcode') || '',
+      brand: get(row, 'brand'), brand_hi: get(row, 'brand_hi'),
+      category, category_hi: get(row, 'category_hi'),
+      subcategory: get(row, 'subcategory'),
+      sheet: sheetName,
     });
   });
   return products;
@@ -463,6 +458,10 @@ function applyFiltersAndRender() {
     const q = searchQuery.toLowerCase();
     prods = prods.filter(p =>
       p.title.toLowerCase().includes(q) ||
+      (p.title_hi || '').includes(searchQuery) ||
+      (p.brand_hi || '').includes(searchQuery) ||
+      (p.brand || '').toLowerCase().includes(q) ||
+      (p.subcategory || '').toLowerCase().includes(q) ||
       p.id.toLowerCase().includes(q) ||
       p.barcode.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q)
@@ -540,7 +539,7 @@ function showSuggestions(q) {
   }
   if (!q || q.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
   const matches = allProducts
-    .filter(p => p.title.toLowerCase().includes(q.toLowerCase()))
+    .filter(p => p.title.toLowerCase().includes(q.toLowerCase()) || (p.title_hi || '').includes(q))
     .slice(0, 5);
   if (!matches.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
   box.innerHTML = matches.map(p =>
@@ -617,6 +616,7 @@ function createProductCard(p) {
     </div>
     <div class="product-card-body">
       <div class="product-card-name">${escHtml(p.title)}</div>
+      ${p.title_hi ? `<div class="product-card-hi" lang="hi">${escHtml(p.title_hi)}</div>` : ''}
       <div class="product-card-meta">
         ${p.id      ? `<span>ID: ${escHtml(p.id)}</span>` : ''}
         ${p.barcode ? `<span>${escHtml(p.barcode)}</span>` : ''}
@@ -755,6 +755,7 @@ function openQuickView(p) {
     <div class="qv-info">
       <div class="qv-cat">${titleCase(p.category)}</div>
       <div class="qv-name">${escHtml(p.title)}</div>
+      ${p.title_hi ? `<div class="product-card-hi" lang="hi">${escHtml(p.title_hi)}${p.brand ? ' · ' + escHtml(p.brand) : ''}</div>` : ''}
       ${p.description ? `<div class="qv-desc">${escHtml(p.description)}</div>` : ''}
       <div class="qv-metas">
         ${p.id      ? `<span class="qv-meta-tag">ID: ${escHtml(p.id)}</span>` : ''}
