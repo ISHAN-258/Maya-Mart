@@ -106,6 +106,13 @@ document.addEventListener('DOMContentLoaded', () => {
   injectMobileCartBar();
   injectToast();
   handleDeepLink();
+  document.querySelectorAll('.section-header, .info-card, .faq-item, .wholesale-card, .review-form-wrap, .location-section .container > *')
+    .forEach((el, i) => { el.style.setProperty('--i', i % 3); revealOnScroll(el); });
+  const hdr = document.getElementById('header');
+  if (hdr) {
+    const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
 });
 
 // ============================================================
@@ -379,6 +386,14 @@ function buildCategoryNav() {
   cats.forEach(cat => navInner.appendChild(makePill(cat, `${getCatIcon(cat)} ${titleCase(cat)}`)));
 }
 
+// Show the real catalogue size, rounded down to the hundred ("1700+")
+function updateProductCount() {
+  const n = allProducts.length;
+  if (n < 100) return;
+  const label = Math.floor(n / 100) * 100 + '+';
+  document.querySelectorAll('[data-product-count]').forEach(el => { el.textContent = label; });
+}
+
 function buildCategoryGrid() {
   const cats = getAllCategories().slice(0, 20);
   const grid = document.getElementById('catGrid');
@@ -390,7 +405,10 @@ function buildCategoryGrid() {
       <div class="cat-card-count">${count} items</div>
     </button>`;
   }).join('');
-  grid.querySelectorAll('.cat-card').forEach(btn => {
+  updateProductCount();
+  grid.querySelectorAll('.cat-card').forEach((btn, i) => {
+    btn.style.setProperty('--i', i % 6);
+    revealOnScroll(btn);
     btn.addEventListener('click', () => {
       setCategory(btn.dataset.cat);
       document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
@@ -516,8 +534,9 @@ function renderNextPage() {
   const frag  = document.createDocumentFragment();
   slice.forEach((p, i) => {
     const card = createProductCard(p);
-    card.style.animationDelay = `${(i % CONFIG.PAGE_SIZE) * 12}ms`;
+    card.style.setProperty('--i', i % 4);
     frag.appendChild(card);
+    revealOnScroll(card);
   });
   grid.appendChild(frag);
   displayedCount += slice.length;
@@ -613,14 +632,13 @@ function createProductCard(p) {
       <button class="product-card-wish${inWish ? ' wished' : ''}" aria-label="Wishlist">
         <i class="fa-${inWish ? 'solid' : 'regular'} fa-heart"></i>
       </button>
+      <button class="product-card-qv" aria-label="Quick view"><i class="fa-solid fa-eye"></i></button>
     </div>
     <div class="product-card-body">
       <div class="product-card-name">${escHtml(p.title)}</div>
       ${p.title_hi ? `<div class="product-card-hi" lang="hi">${escHtml(p.title_hi)}</div>` : ''}
       <div class="product-card-meta">
-        ${p.id      ? `<span>ID: ${escHtml(p.id)}</span>` : ''}
-        ${p.barcode ? `<span>${escHtml(p.barcode)}</span>` : ''}
-        <span>${titleCase(p.category)}</span>
+        ${p.id ? `<span>ID: ${escHtml(p.id)}</span>` : ''}
       </div>
       <div class="product-card-price">
         ${p.sale_price > 0
@@ -638,7 +656,6 @@ function createProductCard(p) {
         : `<button class="btn-add" ${!inStock ? 'disabled' : ''}>
              <i class="fa-solid fa-cart-plus"></i> Add to Cart
            </button>`}
-      <button class="btn-qv"><i class="fa-solid fa-eye"></i> Quick View</button>
     </div>`;
 
   lazyLoad(card.querySelector('.product-card-img'));
@@ -659,10 +676,14 @@ function createProductCard(p) {
     btn.classList.toggle('wished', nowWished);
   });
 
-  card.querySelector('.btn-qv').addEventListener('click', () => openQuickView(p));
+  const qv = () => openQuickView(p);
+  card.querySelector('.product-card-qv').addEventListener('click', e => { e.stopPropagation(); qv(); });
+  card.querySelector('.product-card-img').addEventListener('click', qv);
+  card.querySelector('.product-card-name').addEventListener('click', qv);
 
   const addBtn = card.querySelector('.btn-add');
   if (addBtn) addBtn.addEventListener('click', () => {
+    flyToCart(card.querySelector('.product-card-img'));
     addToCart(p);
     refreshCardFooter(p.id);
     showToast(`✓ ${p.title} added to cart`);
@@ -703,16 +724,15 @@ function refreshCardFooter(id) {
   const p = allProducts.find(x => x.id === id);
   if (!p) return;
   const qty = getCartQty(id);
-  const qvBtn = '<button class="btn-qv"><i class="fa-solid fa-eye"></i> Quick View</button>';
-  footer.innerHTML = (qty > 0 ? qtyStepperHTML(id, qty) : addBtnHTML(p)) + qvBtn;
+  footer.innerHTML = qty > 0 ? qtyStepperHTML(id, qty) : addBtnHTML(p);
 
   const addBtn = footer.querySelector('.btn-add');
   if (addBtn) addBtn.addEventListener('click', () => {
+    flyToCart(card.querySelector('.product-card-img'));
     addToCart(p);
     refreshCardFooter(id);
     showToast(`✓ ${p.title} added to cart`);
   });
-  footer.querySelector('.btn-qv').addEventListener('click', () => openQuickView(p));
   bindStepperEvents(card, p);
 }
 
@@ -733,6 +753,42 @@ const imgObserver = window.IntersectionObserver
       });
     }, { rootMargin: '300px' })
   : null;
+
+// ============================================================
+// MOTION: reveal on scroll + add-to-cart flight
+// ============================================================
+const REDUCED_MOTION = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealObserver = window.IntersectionObserver && !REDUCED_MOTION
+  ? new IntersectionObserver((entries, obs) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+  : null;
+function revealOnScroll(el) {
+  if (!revealObserver) return;
+  el.classList.add('will-reveal');
+  revealObserver.observe(el);
+}
+
+function flyToCart(img) {
+  if (REDUCED_MOTION || !img) return;
+  const bar = document.getElementById('mobileCartBar');
+  const target = (bar && getComputedStyle(bar).display !== 'none' && document.getElementById('mobileCartBtn')) || document.getElementById('cartBtn');
+  if (!target) return;
+  const a = img.getBoundingClientRect(), b = target.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const ghost = img.cloneNode();
+  ghost.removeAttribute('loading');
+  ghost.className = 'fly-ghost';
+  Object.assign(ghost.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.appendChild(ghost);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  const anim = ghost.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1, borderRadius: '12px' },
+    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(.55)`, opacity: .95, offset: .55 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: .4, borderRadius: '50%' }
+  ], { duration: 700, easing: 'cubic-bezier(.5,0,.3,1)' });
+  anim.onfinish = () => { ghost.remove(); target.classList.remove('cart-hit'); void target.offsetWidth; target.classList.add('cart-hit'); };
+}
 
 function lazyLoad(img) {
   if (imgObserver) imgObserver.observe(img);

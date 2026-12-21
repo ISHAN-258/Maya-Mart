@@ -738,3 +738,62 @@ body{padding-bottom:0}
 @media(prefers-reduced-motion:reduce){
   .hero-grocery-float span,.wholesale-card::after,.badge.pop,.product-card-avail.in-stock::before{animation:none}
 }
+
+/* ============================================================
+   POLISH + MOTION  (Dec 2026)
+   ============================================================ */
+
+/* header gets a soft edge once you scroll */
+.header{transition:box-shadow .25s ease,backdrop-filter .25s ease}
+.header.is-scrolled{box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.dark-mode .header.is-scrolled{box-shadow:0 6px 24px rgba(0,0,0,.45)}
+
+/* leaner product card: quick view lives on the image */
+.product-card-img,.product-card-name{cursor:pointer}
+.product-card-qv{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--text-mid);z-index:2;opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease,color .2s,border-color .2s}
+.product-card:hover .product-card-qv,.product-card-qv:focus-visible{opacity:1;transform:none}
+.product-card-qv:hover{color:var(--sage);border-color:var(--sage)}
+.dark-mode .product-card-qv:hover{color:var(--gold);border-color:var(--gold)}
+@media (hover:none){.product-card-qv{opacity:1;transform:none}}
+.product-card-meta span{background:none;border:0;padding:0;opacity:.8}
+.btn-add{display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-add:active,.btn:active,.cat-card:active{transform:scale(.97)}
+.product-card-avail.in-stock::before{content:none}
+
+/* reveal on scroll (cards, sections) */
+@media (prefers-reduced-motion:no-preference){
+  .product-card{animation:none}
+  .will-reveal{opacity:0;transform:translateY(18px)}
+  .will-reveal.is-in{opacity:1;transform:none;transition:opacity .55s ease calc(var(--i,0) * 70ms),transform .55s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 70ms)}
+  .product-card.will-reveal.is-in{transition:opacity .5s ease calc(var(--i,0) * 60ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 60ms),box-shadow .25s ease,border-color .25s ease}
+  .product-card.is-in:hover{transform:translateY(-4px);transition-delay:0s}
+  .cat-card.is-in:hover{transform:translateY(-3px);transition-delay:0s}
+
+  /* hero entrance */
+  .hero-eyebrow,.hero-headline > span,.hero-sub,.hero-cta-row,.hero-badge{opacity:0;animation:heroIn .8s cubic-bezier(.2,.8,.2,1) forwards}
+  .hero-headline > span{display:inline-block}
+  .hero-eyebrow{animation-delay:.05s}
+  .hero-headline .fresh{animation-delay:.15s}
+  .hero-headline .local{animation-delay:.3s}
+  .hero-headline .need{animation-delay:.45s}
+  .hero-sub{animation-delay:.6s}
+  .hero-cta-row{animation-delay:.72s}
+  .hero-badge:nth-child(1){animation:heroIn .7s .8s cubic-bezier(.2,.8,.2,1) forwards,bob 5s 1.6s ease-in-out infinite}
+  .hero-badge:nth-child(2){animation:heroIn .7s .92s cubic-bezier(.2,.8,.2,1) forwards,bob 5s 2.2s ease-in-out infinite}
+  .hero-badge:nth-child(3){animation:heroIn .7s 1.04s cubic-bezier(.2,.8,.2,1) forwards,bob 5s 2.8s ease-in-out infinite}
+  @keyframes heroIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+
+  /* category icon nudges on hover */
+  .cat-card:hover .cat-card-icon{animation:nudge .5s ease}
+  @keyframes nudge{30%{transform:rotate(-10deg) scale(1.12)}60%{transform:rotate(8deg) scale(1.08)}100%{transform:none}}
+
+  /* cart button reacts when a product lands */
+  .cart-hit{animation:cartHit .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes cartHit{40%{transform:scale(1.18) rotate(-6deg)}100%{transform:none}}
+}
+.fly-ghost{position:fixed;z-index:3000;object-fit:contain;background:var(--surface);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;padding:6px}
+
+/* steadier focus ring for keyboard users */
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.dark-mode :focus-visible{outline-color:var(--gold)}
