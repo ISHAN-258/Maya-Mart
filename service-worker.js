@@ -6,11 +6,12 @@
    Change CACHE_NAME whenever this file's caching rules change.
    ============================================= */
 
-const CACHE_NAME = 'maya-mart-v2';
+const CACHE_NAME = 'maya-mart-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/css/style.css',
+  '/js/extras.js',
   '/js/app.js',
   '/manifest.json',
 ];

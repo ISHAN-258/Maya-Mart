@@ -324,7 +324,7 @@
 
         <!-- Desktop Search -->
         <div class="search-wrap desktop-search">
-          <input type="text" id="searchInput" class="search-input" placeholder="Search products, barcodes, categories…" autocomplete="off" />
+          <input type="text" id="searchInput" class="search-input" placeholder="Search: आटा, atta, chini, dal, sabun…" autocomplete="off" />
           <button class="search-clear-btn" aria-label="Clear search" style="display:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a7060;font-size:1rem;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;z-index:2;"><i class="fa-solid fa-xmark"></i></button>
           <button class="search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
           <div class="search-suggestions" id="searchSuggestions"></div>
@@ -350,7 +350,7 @@
     <!-- Mobile Search -->
     <div class="header-mobile-search container">
       <div class="search-wrap">
-        <input type="text" id="searchInputMobile" class="search-input" placeholder="Search products…" autocomplete="off" />
+        <input type="text" id="searchInputMobile" class="search-input" placeholder="आटा, atta, chini, dal…" autocomplete="off" />
         <button class="search-clear-btn" aria-label="Clear search" style="display:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a7060;font-size:1rem;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;z-index:2;"><i class="fa-solid fa-xmark"></i></button>
         <button class="search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
         <div class="search-suggestions" id="searchSuggestionsMobile"></div>
@@ -770,6 +770,7 @@
     </button>
   </div>
 
+  <script src="js/extras.js"></script>
   <script src="js/app.js"></script>
   <script src="js/sw-register.js"></script>
   <script>
@@ -891,8 +892,7 @@ const REVIEW_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzIBnyyF6zkv2
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting…';
 
     try {
-      const params = new URLSearchParams({ name, review, rating, timestamp: new Date().toLocaleString('en-IN') });
-      const res = await fetch(`${REVIEW_SCRIPT_URL}?${params}`, { method: 'GET', mode: 'no-cors' });
+      await submitReview({ name, review, rating });
       // no-cors means we can't read response — assume success if no network error
       success.classList.remove('hidden');
       document.getElementById('rvName').value  = '';

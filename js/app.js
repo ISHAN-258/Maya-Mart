@@ -23,7 +23,7 @@ const CONFIG = {
   RECENT_MAX:  10,
   STORE_NAME:  'Maya Mart',
   BATCH_SIZE:  5,
-  CACHE_KEY:   'mm_products_v7',
+  CACHE_KEY:   'mm_products_v8',
   CACHE_TTL:   30 * 60 * 1000,
 
   PRODUCT_SHEETS: ['mayamartmau.in'],
@@ -99,6 +99,7 @@ let isDark         = localStorage.getItem('mm_dark') === 'true';
 document.addEventListener('DOMContentLoaded', () => {
   applyDarkMode();
   bindUI();
+  mmInitExtrasUI(CONFIG.SHEET_ID);
   initProducts();
   renderCartBadge();
   renderWishlistBadge();
@@ -203,7 +204,9 @@ async function initProducts() {
       const raw = localStorage.getItem(CONFIG.CACHE_KEY);
       if (raw) {
         const cached = JSON.parse(raw);
-        if (cached && cached.ts && (Date.now() - cached.ts) < CONFIG.CACHE_TTL && Array.isArray(cached.data) && cached.data.length) {
+        // Show the saved copy instantly, but ALWAYS load the live sheet right after,
+        // so price/stock changes reach returning customers immediately (old bug: 30-min stale cache).
+        if (cached && Array.isArray(cached.data) && cached.data.length) {
           allProducts = cached.data;
           buildCategoryNav();
           buildCategoryGrid();
@@ -211,6 +214,7 @@ async function initProducts() {
           showLoading(false);
           syncCartPrices();
           handleDeepLink();
+          refreshFromSheetInBackground();
           return;
         }
       }
@@ -237,6 +241,26 @@ async function initProducts() {
     showLoading(false);
     showError(true);
   }
+}
+
+async function refreshFromSheetInBackground() {
+  try {
+    const fresh = await fetchSheetsQuietly();
+    if (!fresh.length) return;
+    allProducts = fresh;
+    localStorage.setItem(CONFIG.CACHE_KEY, JSON.stringify({ ts: Date.now(), data: allProducts }));
+    buildCategoryNav();
+    buildCategoryGrid();
+    applyFiltersAndRender();
+    syncCartPrices();
+  } catch (e) { /* offline: keep the saved copy */ }
+}
+
+async function fetchSheetsQuietly() {
+  const out = [];
+  const results = await Promise.allSettled(CONFIG.PRODUCT_SHEETS.map(s => fetchSheet(s)));
+  results.forEach(r => { if (r.status === 'fulfilled') out.push(...r.value); });
+  return out;
 }
 
 async function fetchAllSheetsBatched() {
@@ -369,6 +393,11 @@ function parseSheet(table, sheetName) {
       brand: get(row, 'brand'), brand_hi: get(row, 'brand_hi'),
       category, category_hi: get(row, 'category_hi'),
       subcategory: get(row, 'subcategory'),
+      subcategory_hi: get(row, 'subcategory_hi'),
+      keywords: get(row, 'keywords') || get(row, 'search_words'),
+      // optional wholesale columns the shop can add to the sheet
+      wholesale_price: parseFloat(get(row, 'wholesale_price').replace(/[^0-9.]/g, '')) || 0,
+      wholesale_min_qty: parseInt(get(row, 'wholesale_min_qty').replace(/[^0-9]/g, ''), 10) || 0,
       sheet: sheetName,
     });
   });
@@ -473,21 +502,13 @@ function applyFiltersAndRender() {
     prods = prods.filter(p => p.sale_price > 0 && p.price > 0 && p.sale_price < p.price);
 
   if (searchQuery) {
-    const q = searchQuery.toLowerCase();
-    prods = prods.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      (p.title_hi || '').includes(searchQuery) ||
-      (p.brand_hi || '').includes(searchQuery) ||
-      (p.brand || '').toLowerCase().includes(q) ||
-      (p.subcategory || '').toLowerCase().includes(q) ||
-      p.id.toLowerCase().includes(q) ||
-      p.barcode.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q)
-    );
+    // "आटा", "aata", "atta", "chini", "sugar"… all find the same things (js/extras.js)
+    const terms = mmQueryTerms(searchQuery);
+    prods = prods.filter(p => mmMatches(p, terms));
   }
 
-  if (activeSort === 'price-low')  prods.sort((a, b) => a.sale_price - b.sale_price);
-  if (activeSort === 'price-high') prods.sort((a, b) => b.sale_price - a.sale_price);
+  if (activeSort === 'price-low')  prods.sort((a, b) => priceFor(a) - priceFor(b));
+  if (activeSort === 'price-high') prods.sort((a, b) => priceFor(b) - priceFor(a));
   if (activeSort === 'alpha-az')   prods.sort((a, b) => a.title.localeCompare(b.title));
   if (activeSort === 'alpha-za')   prods.sort((a, b) => b.title.localeCompare(a.title));
 
@@ -557,14 +578,13 @@ function showSuggestions(q) {
     if (wrap) wrap.appendChild(box);
   }
   if (!q || q.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
-  const matches = allProducts
-    .filter(p => p.title.toLowerCase().includes(q.toLowerCase()) || (p.title_hi || '').includes(q))
-    .slice(0, 5);
+  const terms = mmQueryTerms(q);
+  const matches = allProducts.filter(p => mmMatches(p, terms)).slice(0, 5);
   if (!matches.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
   box.innerHTML = matches.map(p =>
     `<div class="suggestion-item" data-id="${escHtml(p.id)}">
        <span style="font-size:.85rem;font-weight:700">${escHtml(p.title)}</span>
-       <span style="font-size:.78rem;color:var(--text-muted);margin-left:6px">${p.sale_price > 0 ? '₹'+p.sale_price : ''}</span>
+       <span style="font-size:.78rem;color:var(--text-muted);margin-left:6px">${priceFor(p) > 0 ? '₹'+fmtMoney(priceFor(p)) : ''}</span>
      </div>`
   ).join('');
   box.style.display = 'block';
@@ -641,11 +661,18 @@ function createProductCard(p) {
         ${p.id ? `<span>ID: ${escHtml(p.id)}</span>` : ''}
       </div>
       <div class="product-card-price">
-        ${p.sale_price > 0
-          ? `₹${p.sale_price}`
+        ${priceFor(p) > 0
+          ? `₹${fmtMoney(priceFor(p))}`
           : '<span style="color:var(--text-muted);font-size:.85rem">Price on request</span>'}
-        ${hasSale ? `<span class="original">₹${p.price}</span>` : ''}
+        ${getPriceMode() === 'wholesale' && hasWholesale(p)
+          ? (p.price > priceFor(p) ? `<span class="original">₹${fmtMoney(p.price)}</span>` : '')
+          : (hasSale ? `<span class="original">₹${p.price}</span>` : '')}
       </div>
+      ${getPriceMode() === 'wholesale'
+        ? (hasWholesale(p)
+            ? `<div class="wholesale-tag">Wholesale rate${minQtyFor(p) > 1 ? ` · kam se kam ${minQtyFor(p)}` : ''}</div>`
+            : `<div class="wholesale-tag muted">Retail rate (wholesale nahi)</div>`)
+        : ''}
       <div class="product-card-avail ${inStock ? 'in-stock' : 'out-stock'}">
         ${inStock ? '● In Stock' : '● Out of Stock'}
       </div>
@@ -819,7 +846,7 @@ function openQuickView(p) {
         <span class="qv-meta-tag">${p.availability}</span>
       </div>
       <div class="qv-price">
-        ${p.sale_price > 0 ? `₹${p.sale_price}` : '<span style="font-size:.9rem">Price on request</span>'}
+        ${priceFor(p) > 0 ? `₹${fmtMoney(priceFor(p))}` : '<span style="font-size:.9rem">Price on request</span>'}${getPriceMode() === 'wholesale' && hasWholesale(p) ? ` <small class="wholesale-tag">Wholesale${minQtyFor(p) > 1 ? ` · min ${minQtyFor(p)}` : ''}</small>` : ''}
         ${hasSale ? `<span style="font-size:.85rem;text-decoration:line-through;color:var(--text-muted);font-weight:600;margin-left:6px">₹${p.price}</span>` : ''}
       </div>
       <div class="qv-price-label">MRP (incl. all taxes)</div>
@@ -914,8 +941,10 @@ function shareProduct(p) {
 // ============================================================
 function addToCart(p) {
   const existing = cart.find(i => i.id === p.id);
-  if (existing) existing.qty += 1;
-  else cart.push({ id: p.id, title: p.title, price: p.sale_price || p.price, image: p.image, qty: 1, category: p.category });
+  const min = minQtyFor(p);
+  if (existing) existing.qty = Math.max(existing.qty + 1, min);
+  else cart.push({ id: p.id, title: p.title, price: priceFor(p), image: p.image, qty: min, category: p.category });
+  if (min > 1 && !existing) showToast(`Wholesale: kam se kam ${min} pieces`);
   saveCart();
   renderCartBadge();
   updateMobileBar();
@@ -932,6 +961,10 @@ function changeCartQty(id, delta) {
   const item = cart.find(i => i.id === id);
   if (!item) return;
   item.qty += delta;
+  // in wholesale mode, going below the minimum removes the item
+  const p = allProducts.find(x => x.id === id);
+  const min = p ? minQtyFor(p) : 1;
+  if (delta < 0 && item.qty < min) item.qty = 0;
   if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
   saveCart();
   renderCartBadge();
@@ -946,8 +979,10 @@ function syncCartPrices() {
   cart.forEach(item => {
     const p = allProducts.find(x => x.id === item.id);
     if (!p) return;
-    const latest = p.sale_price || p.price;
+    const latest = priceFor(p);
     if (latest !== item.price) { item.price = latest; changed = true; }
+    const min = minQtyFor(p);
+    if (item.qty < min) { item.qty = min; changed = true; }
   });
   if (changed) {
     saveCart();
@@ -1000,20 +1035,12 @@ function renderWishlistBadge() {
 // ============================================================
 // ORDER HISTORY
 // ============================================================
-function saveOrderToHistory(cartItems, total, deliveryMode, name, address) {
+function saveOrderToHistory(order) {
   try {
-    const orders = JSON.parse(localStorage.getItem('mm_orders') || '[]');
-    orders.unshift({
-      id: Date.now(),
-      date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }),
-      items: cartItems.map(i => ({ id: i.id, title: i.title, qty: i.qty, price: i.price })),
-      total,
-      type: deliveryMode,
-      name,
-      address: deliveryMode === 'delivery' ? address : ''
-    });
-    localStorage.setItem('mm_orders', JSON.stringify(orders.slice(0, 20)));
-  } catch(e) { /* storage full */ }
+    const orders = getOrderHistory();
+    orders.unshift({ ...order, dateText: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) });
+    localStorage.setItem('mm_orders', JSON.stringify(orders.slice(0, 30)));
+  } catch (e) { /* storage full */ }
 }
 
 // ============================================================
@@ -1258,83 +1285,133 @@ function renderCartPanel() {
   });
 
   const sum = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+  if (footer) renderCheckout(footer, sum);
+}
 
-  if (footer) {
-    const savedName    = localStorage.getItem('mm_cust_name')    || '';
-    const savedAddress = localStorage.getItem('mm_cust_address') || '';
+// ============================================================
+// CHECKOUT: order ID, delivery charge, minimum order, Cash / UPI,
+// order saved to the Google Sheet + sent on WhatsApp
+// ============================================================
+let checkoutMode = localStorage.getItem('mm_delivery_mode') || 'pickup';
+let payMode = 'cod';
 
-    footer.innerHTML = `
-      <div class="cart-total">
-        <span>Total</span>
-        <strong>${sum > 0 ? `₹${fmtMoney(sum)}` : 'Confirm with store'}</strong>
-      </div>
-      <div class="cart-total-mrp">MRP prices · final amount confirmed by store</div>
-      <div style="display:flex;gap:8px;">
-        <button id="btnDelivery" class="btn btn-outline" style="flex:1;justify-content:center;font-size:.82rem;padding:9px 0;">
-          <i class="fa-solid fa-truck-fast"></i> Home Delivery
-        </button>
-        <button id="btnPickup" class="btn btn-primary" style="flex:1;justify-content:center;font-size:.82rem;padding:9px 0;">
-          <i class="fa-solid fa-store"></i> Store Pickup
-        </button>
-      </div>
-      <input id="coName" class="co-input" type="text" placeholder="Your name *" value="${escHtml(savedName)}" />
-      <div id="coAddressWrap" style="display:none;">
-        <textarea id="coAddress" class="co-input" rows="2" placeholder="Delivery address *" style="resize:none;">${escHtml(savedAddress)}</textarea>
-      </div>
-      <button id="waOrderBtn" class="btn btn-wa btn-full">
-        <i class="fa-brands fa-whatsapp"></i> Send Order via WhatsApp
-      </button>`;
+function renderCheckout(footer, sum) {
+  const st = MM.settings || MM.defaults;
+  const savedName    = localStorage.getItem('mm_cust_name')    || '';
+  const savedPhone   = localStorage.getItem('mm_cust_phone')   || '';
+  const savedAddress = localStorage.getItem('mm_cust_address') || '';
+  const delivery = checkoutMode === 'delivery'
+    ? (st.free_delivery_above && sum >= st.free_delivery_above ? 0 : (st.delivery_charge || 0)) : 0;
+  const total = sum + delivery;
+  const short = st.min_order && sum < st.min_order ? st.min_order - sum : 0;
+  const upiReady = !!st.upi_id;
+  const shop = shopStatus();
 
-    let deliveryMode = 'pickup';
+  footer.innerHTML = `
+    ${shop.text ? `<div class="shop-status ${shop.open ? 'open' : 'closed'}">${escHtml(shop.text)}</div>` : ''}
+    <div class="cart-total"><span>Saamaan</span><strong>${sum > 0 ? `₹${fmtMoney(sum)}` : 'Confirm with store'}</strong></div>
+    ${checkoutMode === 'delivery' ? `<div class="cart-line"><span>Delivery</span><span>${delivery ? `₹${fmtMoney(delivery)}` : 'Free'}</span></div>
+      ${st.free_delivery_above && delivery ? `<div class="cart-hint">₹${fmtMoney(st.free_delivery_above - sum)} ka aur saamaan lein, delivery free</div>` : ''}` : ''}
+    <div class="cart-total grand"><span>Kul</span><strong>₹${fmtMoney(total)}</strong></div>
+    <div class="cart-total-mrp">${getPriceMode() === 'wholesale' ? 'Wholesale rate' : 'Retail rate'} · final amount store confirm karega</div>
+    ${short ? `<div class="cart-warn">Kam se kam ₹${fmtMoney(st.min_order)} ka order. ₹${fmtMoney(short)} ka aur saamaan jodiye.</div>` : ''}
+    <div class="seg2">
+      <button id="btnDelivery" class="${checkoutMode === 'delivery' ? 'on' : ''}"><i class="fa-solid fa-truck-fast"></i> Home Delivery</button>
+      <button id="btnPickup" class="${checkoutMode === 'pickup' ? 'on' : ''}"><i class="fa-solid fa-store"></i> Store Pickup</button>
+    </div>
+    <input id="coName" class="co-input" type="text" placeholder="Aapka naam *" value="${escHtml(savedName)}" autocomplete="name" />
+    <input id="coPhone" class="co-input" type="tel" inputmode="numeric" placeholder="Mobile number *" value="${escHtml(savedPhone)}" autocomplete="tel" maxlength="13" />
+    ${checkoutMode === 'delivery' ? `<textarea id="coAddress" class="co-input" rows="2" placeholder="Delivery address *" style="resize:none;">${escHtml(savedAddress)}</textarea>` : ''}
+    <div class="pay-title">Payment</div>
+    <div class="seg2">
+      <button id="payCod" class="${payMode === 'cod' ? 'on' : ''}">${checkoutMode === 'delivery' ? 'Cash on Delivery' : 'Dukan par dena'}</button>
+      <button id="payUpi" class="${payMode === 'upi' ? 'on' : ''}" ${upiReady ? '' : 'disabled title="UPI ID abhi set nahi hai"'}>UPI (PhonePe / GPay / Paytm)</button>
+    </div>
+    <button id="mmPlaceOrder" class="btn btn-wa btn-full" ${short ? 'disabled' : ''}>
+      <i class="fa-brands fa-whatsapp"></i> Order bhejiye${payMode === 'upi' ? ' aur UPI se pay kariye' : ''}
+    </button>
+    <button id="saveListBtn" class="link-btn">Is cart ko "Monthly list" ke roop mein save kariye</button>`;
 
-    const btnDelivery   = footer.querySelector('#btnDelivery');
-    const btnPickup     = footer.querySelector('#btnPickup');
-    const coAddressWrap = footer.querySelector('#coAddressWrap');
-    const coName        = footer.querySelector('#coName');
-    const coAddress     = footer.querySelector('#coAddress');
+  const q = sel => footer.querySelector(sel);
+  q('#btnDelivery').onclick = () => { checkoutMode = 'delivery'; localStorage.setItem('mm_delivery_mode', 'delivery'); renderCartPanel(); };
+  q('#btnPickup').onclick   = () => { checkoutMode = 'pickup';   localStorage.setItem('mm_delivery_mode', 'pickup');   renderCartPanel(); };
+  q('#payCod').onclick = () => { payMode = 'cod'; renderCartPanel(); };
+  q('#payUpi').onclick = () => { if (upiReady) { payMode = 'upi'; renderCartPanel(); } };
+  q('#coName').addEventListener('blur', e => localStorage.setItem('mm_cust_name', e.target.value.trim()));
+  q('#coPhone').addEventListener('blur', e => localStorage.setItem('mm_cust_phone', e.target.value.trim()));
+  if (q('#coAddress')) q('#coAddress').addEventListener('blur', e => localStorage.setItem('mm_cust_address', e.target.value.trim()));
+  q('#saveListBtn').onclick = () => {
+    const name = prompt('List ka naam (jaise "Monthly rashan")', 'Monthly rashan');
+    if (name && name.trim()) { saveList(name.trim(), cart); showToast(`"${name.trim()}" save ho gayi. "Mere orders" mein milegi.`); }
+  };
 
-    const setMode = (mode) => {
-      deliveryMode = mode;
-      btnDelivery.className = mode === 'delivery' ? 'btn btn-primary' : 'btn btn-outline';
-      btnDelivery.style.cssText = 'flex:1;justify-content:center;font-size:.82rem;padding:9px 0;';
-      btnPickup.className   = mode === 'pickup'   ? 'btn btn-primary' : 'btn btn-outline';
-      btnPickup.style.cssText   = 'flex:1;justify-content:center;font-size:.82rem;padding:9px 0;';
-      coAddressWrap.style.display = mode === 'delivery' ? 'block' : 'none';
+  q('#mmPlaceOrder').onclick = () => {
+    const name = q('#coName').value.trim();
+    const phone = q('#coPhone').value.replace(/[^0-9]/g, '').slice(-10);
+    const address = q('#coAddress') ? q('#coAddress').value.trim() : '';
+    ['#coName', '#coPhone', '#coAddress'].forEach(id => q(id) && q(id).classList.remove('error'));
+    if (!name) { q('#coName').classList.add('error'); q('#coName').focus(); return; }
+    if (phone.length !== 10) { q('#coPhone').classList.add('error'); q('#coPhone').focus(); showToast('10 ank ka mobile number likhiye'); return; }
+    if (checkoutMode === 'delivery' && !address) { q('#coAddress').classList.add('error'); q('#coAddress').focus(); return; }
+    localStorage.setItem('mm_cust_name', name);
+    localStorage.setItem('mm_cust_phone', phone);
+    if (address) localStorage.setItem('mm_cust_address', address);
+
+    const orderId = makeOrderId();
+    const items = cart.map(i => ({ id: i.id, title: i.title, qty: i.qty, price: i.price }));
+    const order = {
+      orderId, date: new Date().toISOString(), name, phone, address,
+      type: checkoutMode === 'delivery' ? 'Home Delivery' : 'Store Pickup',
+      priceMode: getPriceMode(), payment: payMode === 'upi' ? 'UPI' : (checkoutMode === 'delivery' ? 'Cash on Delivery' : 'Pay at store'),
+      items, subtotal: sum, delivery, total,
     };
+    recordOrderInSheet(order);
+    saveOrderToHistory(order);
 
-    btnDelivery.addEventListener('click', () => setMode('delivery'));
-    btnPickup.addEventListener('click',   () => setMode('pickup'));
+    const lines = items.map(i => `• ${i.title}\n  Qty: ${i.qty}${i.price > 0 ? ` × ₹${fmtMoney(i.price)} = ₹${fmtMoney(i.price * i.qty)}` : ''}`).join('\n');
+    const msg = `🛒 *Maya Mart Order ${orderId}*\n\n${order.type}${getPriceMode() === 'wholesale' ? ' · WHOLESALE' : ''}\nNaam: ${name}\nMobile: ${phone}${address ? `\nAddress: ${address}` : ''}\nPayment: ${order.payment}\n\n*Saamaan:*\n${lines}\n\nSaamaan: ₹${fmtMoney(sum)}${delivery ? `\nDelivery: ₹${fmtMoney(delivery)}` : ''}\n*Kul: ₹${fmtMoney(total)}*`;
+    const wa = `https://wa.me/${(st.whatsapp || CONFIG.WA_NUMBER).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
 
-    coName.addEventListener('blur',    () => localStorage.setItem('mm_cust_name',    coName.value.trim()));
-    coAddress.addEventListener('blur', () => localStorage.setItem('mm_cust_address', coAddress.value.trim()));
+    if (payMode === 'upi') openUpiPay(total, orderId, wa);
+    else window.open(wa, '_blank');
+    cart = []; saveCart(); renderCartBadge(); updateMobileBar(); renderCartPanel();
+    showToast(`Order ${orderId} bhej diya. Dhanyavaad!`);
+  };
+}
 
-    footer.querySelector('#waOrderBtn').addEventListener('click', () => {
-      const name    = coName.value.trim();
-      const address = coAddress ? coAddress.value.trim() : '';
+function loadQrLib() {
+  if (window.qrcode) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = '/js/vendor/qrcode.js';
+    sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+  });
+}
+function qrSvg(text, cell = 6) {
+  const qr = window.qrcode(0, 'M'); qr.addData(text); qr.make();
+  return qr.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
+}
 
-      coName.classList.remove('error');
-      if (coAddress) coAddress.classList.remove('error');
-
-      if (!name) { coName.classList.add('error'); coName.focus(); return; }
-      if (deliveryMode === 'delivery' && !address) { coAddress.classList.add('error'); coAddress.focus(); return; }
-
-      localStorage.setItem('mm_cust_name', name);
-      if (deliveryMode === 'delivery') localStorage.setItem('mm_cust_address', address);
-
-      // IMPROVED: full product detail in WA message
-      const lines = cart.map(i =>
-        `• ${i.title}\n  ID: ${i.id} | Qty: ${i.qty}${i.price > 0 ? ` | ₹${fmtMoney(i.price)} × ${i.qty} = ₹${fmtMoney(i.price * i.qty)}` : ''}`
-      ).join('\n');
-      const orderType = deliveryMode === 'delivery' ? 'Home Delivery 🚚' : 'Store Pickup 🏪';
-      const addrLine  = deliveryMode === 'delivery' ? `\nAddress: ${address}` : '';
-      const msg = `🛒 *Maya Mart Order*\n\nOrder Type: ${orderType}\nName: ${name}${addrLine}\n\n*My Order:*\n${lines}\n\n${sum > 0 ? `*Total (MRP): ₹${fmtMoney(sum)}*` : 'Please confirm prices.'}`;
-
-      // Save to order history
-      saveOrderToHistory(cart, sum, deliveryMode, name, address);
-
-      window.open(`https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
-    });
-  }
+// UPI: on a phone open the UPI app directly; on a computer show a QR to scan
+async function openUpiPay(amount, orderId, waLink) {
+  const link = upiLink(amount, orderId);
+  const ov = document.createElement('div');
+  ov.className = 'upi-overlay';
+  ov.innerHTML = `<div class="upi-box" role="dialog" aria-modal="true" aria-label="UPI payment">
+      <button class="modal-close upi-x" aria-label="Band karein"><i class="fa-solid fa-xmark"></i></button>
+      <h3>₹${fmtMoney(amount)} pay kariye</h3>
+      <p class="muted">Order ${escHtml(orderId)} · ${escHtml((MM.settings || MM.defaults).upi_id)}</p>
+      <div class="upi-qr" id="upiQr">QR ban raha hai…</div>
+      ${isPhone() ? `<a class="btn btn-primary btn-full" href="${link}">PhonePe / GPay / Paytm kholiye</a>` : '<p class="muted">Phone ke UPI app se QR scan kariye.</p>'}
+      <a class="btn btn-wa btn-full" href="${waLink}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Payment ke baad order WhatsApp par bhejiye</a>
+      <p class="small muted">Payment ka screenshot WhatsApp par bhej dein. Koi extra fees nahi.</p>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('.upi-x').onclick = () => ov.remove();
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  try { await loadQrLib(); ov.querySelector('#upiQr').innerHTML = qrSvg(link, 5); }
+  catch { ov.querySelector('#upiQr').textContent = 'QR nahi ban paya. UPI ID par seedha pay kariye.'; }
+  if (isPhone()) setTimeout(() => { location.href = link; }, 300);
 }
 
 // ============================================================
