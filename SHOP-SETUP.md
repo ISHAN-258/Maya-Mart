@@ -1,57 +1,44 @@
-# Maya Mart — naye features ka setup (dukan ke liye)
+# Maya Mart: setup (ek baar, lagbhag 10 minute)
 
-Sab kuch Google Sheet se chalta hai. Coding ki zaroorat nahi.
+| Kahan | Kya |
+|---|---|
+| `mayamartmau.in` | Grahak ki dukan. Saamaan, daam aur stock seedhe catalogue sheet se. |
+| `mayamartmau.in/dukan.html` | Dukan ka panel: bolkar bikri, udhaar khata, orders, reviews. |
 
-## 1. Settings tab (offer, delivery, timing, UPI)
-Catalog wali Google Sheet mein ek naya tab banaiye, naam: **settings**. Do column: `key` | `value`
+Setup se pehle bhi panel **demo** mein chalta hai: hisaab sirf usi phone mein rehta hai.
 
-| key | value (example) | kya karta hai |
-|---|---|---|
-| offer_banner | Aaj 500 se upar free delivery! | site ke upar laal patti |
-| delivery_charge | 30 | home delivery ka charge (₹) |
-| free_delivery_above | 500 | itne ke upar delivery free |
-| min_order | 100 | kam se kam order (₹) |
-| open_time | 08:00 | dukan kab khulti hai (24 ghante wala time) |
-| close_time | 21:30 | dukan kab band hoti hai |
-| upi_id | mayamart@okaxis | UPI payment yahan aayega |
-| upi_name | Maya Mart | UPI app mein dikhne wala naam |
-| google_review_url | https://g.page/r/…/review | Google review ka link (Google Business Profile → "Ask for reviews") |
-| orders_url | (Apps Script ka /exec link) | orders aur reviews save karne ke liye (step 3) |
+## 1. Dukan ki sheet jodna
+1. Nayi khaali Google Sheet banaiye: **Maya Mart Dukan**. (Catalogue wali sheet mein kuch nahi badalna.)
+2. Extensions → Apps Script → purana code hatakar `apps-script/Code.gs` ka poora code paste → Save.
+3. ⚙ Project Settings → Script Properties → Add:
+   - `ADMIN_PASSWORD` = panel ka password (kam se kam 6 akshar)
+   - `GEMINI_API_KEY` = zaroori nahi. Daalne par ajeeb tarah se boli baat bhi AI samajhta hai.
+4. Upar function mein `setup` chuniye → Run → permission. Saare tab apne aap ban jayenge.
+5. Deploy → New deployment → Web app → Execute as **Me**, access **Anyone** → Deploy → `/exec` link copy.
+6. Woh link `js/extras.js` mein `SCRIPT_URL: ''` ke beech daalna hai.
 
-Value badlo → site par turant badal jata hai.
+Password ya key kabhi code ya chat mein mat likhiye. Password badalna ho to Script Properties mein badal dijiye, purane login apne aap band ho jayenge.
 
-## 2. Wholesale rate
-Product wale tab (`mayamartmau.in`) mein do naye column jodiye:
-- `wholesale_price` — dukandaaron ka rate
-- `wholesale_min_qty` — wholesale mein kam se kam kitne piece
+## 2. Sheet ke tab
+| Tab | Kaam |
+|---|---|
+| Bikri | bina parchi ki har bikri, Marg Code ke saath |
+| Udhaar | kisne kitna liya, kitna lautaya |
+| Hisaab | roz ka cash / UPI / udhaar, apne aap |
+| Marg List | ek din ka jod. B1 mein tareekh badliye, list Marg mein chadha dijiye |
+| Orders | website ke orders |
+| Reviews | `approved` wale hi website par dikhte hain |
+| Settings | offer, delivery charge, timing, UPI ID |
 
-Jis product mein wholesale_price khaali hai, wholesale mode mein bhi retail rate lagega.
-Site par upar **Retail / Wholesale** button hai.
+## 3. Panel kaise chalayein
+Mic dabaiye aur boliye: "do kilo chini, ek Maggi paanch wali". Phir **नकद**, **UPI** ya **उधार** dabaiye. Bas.
+- "Ramesh ke khaate mein" bolne par udhaar mein jata hai, "Ramesh ne paanch sau jama kiye" par khaate se ghat jata hai.
+- Peele rang ki line ka matlab: ek baar dekh lijiye, sahi saamaan hai ya nahi.
+- Internet na ho to likhkar jodiye. Entry phone mein rukegi aur baad mein sheet mein chali jayegi.
+- Phone par Chrome → menu → "Add to Home screen", to app ki tarah khulega.
 
-Search ke liye extra shabd chahiye to `keywords` column bhi jod sakte hain (jaise: "aata gehun").
+## 4. Wholesale
+Catalogue ke `mayamartmau.in` tab mein `wholesale_price` aur `wholesale_min_qty` column jodiye.
 
-## 3. Har order Google Sheet mein (Order ID + status)
-1. Catalog sheet → Extensions → Apps Script → `apps-script/Code.gs` ka poora code paste → Save.
-2. Deploy → New deployment → Web app → Execute as: **Me**, Who has access: **Anyone** → Deploy.
-3. /exec link copy karke settings tab mein `orders_url` ke saamne daaliye.
-4. Ab har order **Orders** tab mein aayega: Order ID, naam, phone, saamaan, total, payment, Status.
-   Order pahunch jaye to Status cell mein **Delivered** likhiye. Customer ko "Mere orders" mein dikhega.
-WhatsApp par order pehle ki tarah aata rahega.
-
-Isi script se reviews turant website par aate hain (`AUTO_PUBLISH_REVIEWS = true`; false karoge to pehle approve karna hoga).
-
-## 4. QR posters
-- `https://mayamartmau.in/poster.html` kholiye → **Review QR** (counter ke liye) ya **Order QR** (gate ke liye) → **Print / PDF save**.
-- Review QR scan → stars + review → review website par → Google review page khulta hai, review pehle se copy hota hai, bas Paste + Post.
-
-## 5. Google Business Profile
-Google Business Profile → Edit profile → Website: `https://mayamartmau.in` daaliye.
-"Ask for reviews" se review link copy karke settings mein `google_review_url` mein daaliye.
-
-## Customer ko kya naya mila
-- Hindi + English search: "आटा", "aata", "atta", "chini", "dal" sab chalega
-- Retail / Wholesale rate
-- Order ID, mobile number, delivery charge, minimum order, dukan khuli/band
-- UPI (PhonePe / GPay / Paytm) ya Cash on Delivery, koi gateway fees nahi
-- "Mere orders": pichhla order ek click mein dobara, "Monthly rashan" list save
-- Site update hote hi purane customers ko naya version (purana bug theek)
+## 5. QR posters
+`mayamartmau.in/poster.html` → Review QR ya Order QR → Print.

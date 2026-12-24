@@ -1,13 +1,13 @@
 /* =============================================
    MAYA MART – extras.js  (loaded before app.js)
    Settings from the sheet, Retail/Wholesale, Hindi+English search,
-   order IDs + order record, UPI, re-order and saved lists.
+   order IDs + order record, UPI, saved lists, reviews.
    ============================================= */
 'use strict';
 
 const MM = {
   // Apps Script web app that saves orders + reviews (see apps-script/Code.gs).
-  // Paste the /exec link here after deploying, or put it in the settings tab as orders_url.
+  // Paste the /exec link between the quotes after deploying.
   SCRIPT_URL: '',
   SETTINGS_TAB: 'settings',
   defaults: {
@@ -36,11 +36,16 @@ async function loadShopSettings(sheetId) {
     const json = JSON.parse(text.replace(/^[^\(]*\(/, '').replace(/\);\s*$/, ''));
     (json.table?.rows || []).forEach(r => {
       const k = r.c?.[0]?.v, v = r.c?.[1]?.f ?? r.c?.[1]?.v;
-      if (k != null && v != null && String(k).trim()) MM.settings[String(k).trim().toLowerCase().replace(/\s+/g, '_')] = String(v).trim();
+      if (k != null && v != null && String(k).trim().toLowerCase().replace(/\s+/g, '_') in MM.defaults) MM.settings[String(k).trim().toLowerCase().replace(/\s+/g, '_')] = String(v).trim();
     });
   } catch (e) { /* no settings tab yet: defaults */ }
-  for (const k of ['delivery_charge', 'free_delivery_above', 'min_order']) MM.settings[k] = parseFloat(MM.settings[k]) || 0;
   if (MM.settings.orders_url && !MM.SCRIPT_URL) MM.SCRIPT_URL = MM.settings.orders_url;
+  // the shop's own sheet (Settings tab, through the Apps Script) wins
+  if (MM.SCRIPT_URL) try {
+    const r = await (await fetch(`${MM.SCRIPT_URL}?action=settings`)).json();
+    Object.entries(r.settings || {}).forEach(([k, v]) => { if (String(v).trim() !== '') MM.settings[k] = String(v).trim(); });
+  } catch { /* offline: keep what we have */ }
+  for (const k of ['delivery_charge', 'free_delivery_above', 'min_order']) MM.settings[k] = parseFloat(MM.settings[k]) || 0;
   return MM.settings;
 }
 
@@ -106,12 +111,13 @@ function mmFold(s) {
 // Common grocery words: Hindi name -> English words used in the catalog
 const MM_SYNONYMS = {
   ata: ['atta', 'flour', 'wheat'], maida: ['maida', 'refined flour'], besan: ['besan', 'gram flour'], suji: ['suji', 'sooji', 'rava', 'semolina'],
-  chini: ['sugar'], shakar: ['sugar'], gud: ['jaggery'], namak: ['salt'], dal: ['dal', 'daal', 'pulse', 'lentil'], chaval: ['rice', 'basmati'],
+  chini: ['sugar'], shakar: ['sugar'], gud: ['gur', 'jaggery'], gur: ['gur', 'gud'], shampu: ['shampoo'], krim: ['cream'], paudar: ['powder'], pauder: ['powder'], brash: ['brush'], tuthpest: ['toothpaste'], tuthbrash: ['toothbrush'],
+  forchyun: ['fortune'], forchun: ['fortune'], sarph: ['surf'], horliks: ['horlicks'], naryal: ['coconut'], nariyal: ['coconut'], badam: ['badam', 'almond'], kaju: ['kaju', 'cashew'], kismis: ['kishmish'], elaychi: ['elaichi'], ilaychi: ['elaichi'], laung: ['laung', 'clove'], rifaind: ['refined'], rifain: ['refined'], namak: ['salt'], dal: ['dal', 'daal', 'pulse', 'lentil'], chaval: ['rice', 'basmati'],
   tel: ['oil'], sarson: ['mustard'], ghi: ['ghee'], dudh: ['milk'], dahi: ['curd'], panir: ['paneer'], makhan: ['butter'],
   haldi: ['turmeric', 'haldi'], mirch: ['chilli', 'chili', 'mirch'], dhaniya: ['coriander', 'dhania'], jira: ['jeera', 'cumin'], rai: ['mustard seed'],
   chay: ['tea', 'chai'], chai: ['tea'], kafi: ['coffee'], biskut: ['biscuit'], namkin: ['namkeen'], sabun: ['soap'], sabn: ['soap'],
   sarf: ['detergent', 'surf'], manjan: ['toothpaste'], agarbati: ['agarbatti', 'incense'], dhup: ['dhoop'],
-  macis: ['matchbox'], machis: ['matchbox'], anda: ['egg'], ande: ['egg'], cholle: ['chana'], chana: ['chana', 'gram'], rajma: ['rajma', 'kidney bean'],
+  macis: ['matchbox'], machis: ['matchbox'], jhadu: ['broom'], pocha: ['mop'], anda: ['egg'], ande: ['egg'], cholle: ['chana'], chana: ['chana', 'gram'], rajma: ['rajma', 'kidney bean'],
   poha: ['poha', 'flattened rice'], sevai: ['vermicelli', 'sevai'], papad: ['papad'], achar: ['pickle', 'achar'], masala: ['masala', 'spice'],
 };
 function mmQueryTerms(q) {
@@ -187,7 +193,7 @@ function getOrderHistory() { try { return JSON.parse(localStorage.getItem('mm_or
 /* ---------------- reviews ---------------- */
 // Old review system (its own sheet; reviews need approval there).
 const MM_REVIEW_SCRIPT_LEGACY = 'https://script.google.com/macros/s/AKfycbzIBnyyF6zkv2aNyIK0GR8jcVlPVo0D62PwrUpq_Khsq0hPGpF70TEJ2p0goyZlZPsu/exec';
-/** New backend (apps-script/Code.gs) publishes reviews straight away; otherwise the old one is used. */
+/** Reviews wait for approval in the shop panel (dukan.html). Without the new script the old one is used. */
 function submitReview({ name, review, rating }) {
   const timestamp = new Date().toLocaleString('en-IN');
   if (MM.SCRIPT_URL) {
@@ -196,93 +202,6 @@ function submitReview({ name, review, rating }) {
   }
   const params = new URLSearchParams({ name, review, rating, timestamp });
   return fetch(`${MM_REVIEW_SCRIPT_LEGACY}?${params}`, { method: 'GET', mode: 'no-cors' });
-}
-
-/* ---------------- page UI added by this file (needs app.js globals at runtime) ---------------- */
-function mmInitExtrasUI(sheetId) {
-  // header: Retail / Wholesale switch + "Mere orders"
-  const actions = document.querySelector('.header-actions');
-  if (actions && !document.getElementById('modeSwitch')) {
-    const sw = document.createElement('div');
-    sw.id = 'modeSwitch'; sw.className = 'mode-switch'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Rate');
-    sw.innerHTML = `<button data-m="retail">Retail</button><button data-m="wholesale">Wholesale</button>`;
-    actions.prepend(sw);
-    const ob = document.createElement('button');
-    ob.className = 'icon-btn'; ob.id = 'ordersBtn'; ob.title = 'Mere orders'; ob.setAttribute('aria-label', 'Mere orders');
-    ob.innerHTML = '<i class="fa-solid fa-receipt"></i>';
-    actions.insertBefore(ob, document.getElementById('cartBtn'));
-    ob.onclick = openOrdersPanel;
-    const paint = () => sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === getPriceMode()));
-    sw.onclick = e => {
-      const b = e.target.closest('button[data-m]'); if (!b) return;
-      setPriceMode(b.dataset.m); paint();
-      if (typeof applyFiltersAndRender === 'function') { applyFiltersAndRender(); syncCartPrices(); renderCartPanel(); }
-      showToast(b.dataset.m === 'wholesale' ? 'Wholesale rate dikh rahe hain (dukandaaron ke liye)' : 'Retail rate dikh rahe hain');
-    };
-    paint();
-  }
-  // settings from the sheet: offer banner + open / closed
-  loadShopSettings(sheetId).then(st => {
-    if (st.offer_banner && !document.getElementById('offerBanner')) {
-      const b = document.createElement('div');
-      b.id = 'offerBanner'; b.className = 'offer-banner'; b.textContent = st.offer_banner;
-      document.getElementById('header')?.insertAdjacentElement('afterend', b);
-    }
-    const ss = shopStatus();
-    if (ss.text && !document.getElementById('shopStatusBar')) {
-      const el = document.createElement('div');
-      el.id = 'shopStatusBar'; el.className = `shop-status-bar ${ss.open ? 'open' : 'closed'}`; el.textContent = ss.text;
-      (document.getElementById('offerBanner') || document.getElementById('header'))?.insertAdjacentElement('afterend', el);
-    }
-    if (typeof renderCartPanel === 'function') renderCartPanel();
-  });
-}
-
-function openOrdersPanel() {
-  const orders = getOrderHistory();
-  const lists = getSavedLists();
-  const ov = document.createElement('div');
-  ov.className = 'upi-overlay';
-  const money = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('en-IN');
-  ov.innerHTML = `<div class="upi-box orders-box" role="dialog" aria-modal="true" aria-label="Mere orders">
-    <button class="modal-close upi-x" aria-label="Band karein"><i class="fa-solid fa-xmark"></i></button>
-    <h3>Mere orders</h3>
-    ${lists.length ? `<h4>Saved lists</h4>${lists.map((l, i) => `<div class="ord"><div><b>${escHtml(l.name)}</b><br><span class="muted small">${l.items.length} cheezein</span></div>
-      <div class="ord-act"><button class="btn btn-primary btn-sm" data-list="${i}">Cart mein daaliye</button><button class="link-btn" data-dellist="${i}">Hatayein</button></div></div>`).join('')}` : ''}
-    <h4>Pichhle orders</h4>
-    ${orders.length ? orders.map((o, i) => `<div class="ord"><div><b>${escHtml(o.orderId || 'Order')}</b> · ${escHtml(o.dateText || o.date || '')}<br>
-      <span class="muted small">${(o.items || []).length} cheezein · ₹${money(o.total)} · ${escHtml(o.payment || o.type || '')}</span>
-      <br><span class="small ord-status" data-status="${escHtml(o.orderId || '')}"></span></div>
-      <div class="ord-act"><button class="btn btn-primary btn-sm" data-again="${i}">Phir se order</button></div></div>`).join('')
-      : '<p class="muted">Abhi koi order nahi. Order karne ke baad yahan dikhega, aur ek click mein dobara mangwa sakte hain.</p>'}
-  </div>`;
-  document.body.appendChild(ov);
-  const close = () => ov.remove();
-  ov.querySelector('.upi-x').onclick = close;
-  ov.addEventListener('click', e => { if (e.target === ov) close(); });
-  const addItems = items => {
-    let added = 0, missing = 0;
-    items.forEach(it => {
-      const p = allProducts.find(x => x.id === it.id);
-      if (!p || p.availability !== 'IN STOCK') { missing++; return; }
-      const ex = cart.find(c => c.id === p.id);
-      if (ex) ex.qty += it.qty; else cart.push({ id: p.id, title: p.title, price: priceFor(p), image: p.image, qty: Math.max(it.qty, minQtyFor(p)), category: p.category });
-      added++;
-    });
-    saveCart(); renderCartBadge(); updateMobileBar(); renderCartPanel();
-    showToast(`${added} cheezein cart mein${missing ? `, ${missing} abhi stock mein nahi` : ''}`);
-    close();
-    document.getElementById('cartBtn')?.click();
-  };
-  ov.querySelectorAll('[data-again]').forEach(b => b.onclick = () => addItems(orders[+b.dataset.again].items || []));
-  ov.querySelectorAll('[data-list]').forEach(b => b.onclick = () => addItems(lists[+b.dataset.list].items));
-  ov.querySelectorAll('[data-dellist]').forEach(b => b.onclick = () => { deleteList(lists[+b.dataset.dellist].name); close(); openOrdersPanel(); });
-  // live status from the sheet (Pending / Delivered)
-  ov.querySelectorAll('[data-status]').forEach(async el => {
-    if (!el.dataset.status) return;
-    const st = await fetchOrderStatus(el.dataset.status);
-    if (st) { el.textContent = `Status: ${st}`; el.classList.add(/deliver/i.test(st) ? 'ok' : 'wait'); }
-  });
 }
 
 /* exported for tests (Node) */

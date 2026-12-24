@@ -21,5 +21,5 @@
     try { await navigator.clipboard.writeText(review); } catch (e) {}
     const g = (MM.settings || {}).google_review_url;
     $('#formCard').hidden = true; $('#doneCard').hidden = false;
-    if (g && rating >= 4) { $('#gStep').hidden = false; const a = $('#gBtn'); a.href = g; a.hidden = false; }
+    if (g) { $('#gStep').hidden = false; const a = $('#gBtn'); a.href = g; a.hidden = false; }
   };

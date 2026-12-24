@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https:; media-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; media-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#9E1B1B" />
-  <meta name="description" content="Maya Mart – Amar Gupta's trusted grocery & general store in Mau, Uttar Pradesh. 1300+ products, home delivery & store pickup. Order via WhatsApp." />
+  <meta name="theme-color" content="#8c1717" />
+  <meta name="description" content="Maya Mart – Amar Gupta's trusted grocery & general store in Mau, Uttar Pradesh. 1200+ products, home delivery & store pickup. Order via WhatsApp." />
   <meta name="keywords" content="Maya Mart, grocery store Mau, Amar Gupta Mau, grocery delivery Mau UP, किराना दुकान मऊ" />
   <meta name="author" content="Amar Gupta – Maya Mart" />
   <title>Maya Mart – Amar Gupta | Grocery &amp; General Store, Mau UP</title>
@@ -15,14 +15,14 @@
   <meta property="og:type"        content="website" />
   <meta property="og:url"         content="https://mayamartmau.in/" />
   <meta property="og:title"       content="Maya Mart – Grocery & General Store, Mau UP" />
-  <meta property="og:description" content="1300+ products · Home Delivery · Store Pickup · Order via WhatsApp. Proprietor: Amar Gupta, Mau, Uttar Pradesh." />
+  <meta property="og:description" content="1200+ products · Home Delivery · Store Pickup · Order via WhatsApp. Proprietor: Amar Gupta, Mau, Uttar Pradesh." />
   <meta property="og:image"       content="https://mayamartmau.in/icons/icon-512.png" />
   <meta property="og:locale"      content="en_IN" />
   <meta property="og:site_name"   content="Maya Mart" />
   <!-- Twitter Card -->
   <meta name="twitter:card"        content="summary_large_image" />
   <meta name="twitter:title"       content="Maya Mart – Grocery & General Store, Mau UP" />
-  <meta name="twitter:description" content="1300+ products, home delivery & store pickup. Order via WhatsApp." />
+  <meta name="twitter:description" content="1200+ products, home delivery & store pickup. Order via WhatsApp." />
   <meta name="twitter:image"       content="https://mayamartmau.in/icons/icon-512.png" />
   <!-- Schema.org LocalBusiness -->
   <script type="application/ld+json">
@@ -31,7 +31,7 @@
     "@type": "GroceryStore",
     "name": "Maya Mart",
     "alternateName": "माया मार्ट",
-    "description": "Trusted grocery and general store in Mau, Uttar Pradesh. 1300+ products, home delivery and store pickup.",
+    "description": "Trusted grocery and general store in Mau, Uttar Pradesh. 1200+ products, home delivery and store pickup.",
     "url": "https://mayamartmau.in",
     "telephone": "+919278224984",
     "priceRange": "₹",
@@ -72,709 +72,87 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet" />
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
-
-  <!-- Critical inline CSS - ensures layout on all hosts -->
-  <style>
-    /* Critical inline — layout only, full theme in style.css */
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Nunito',Arial,sans-serif;background:#FAFAFA;color:#1C1C1C}
-    .hidden{display:none!important}
-    .container{width:100%;max-width:1200px;margin-inline:auto;padding-inline:16px}
-    .header{position:sticky;top:0;z-index:900;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.06)}
-    .header-top{padding:10px 0 6px}
-    .header-inner{display:flex;align-items:center;gap:12px}
-    .logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
-    .logo img{height:48px;width:auto;object-fit:contain;border-radius:12px;display:block}
-    .logo-main{font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;font-size:1.2rem;color:#9E1B1B;display:block;line-height:1.1}
-    .logo-sub{font-size:.65rem;color:#8A8A8A;font-weight:600;display:block}
-    .header-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
-    .icon-btn{position:relative;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#4A4A4A;background:none;border:none;cursor:pointer}
-    .badge{position:absolute;top:-6px;right:-6px;background:#9E1B1B;color:#fff;font-size:.65rem;font-weight:800;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-    .cat-nav{border-top:1px solid #EAEAEA;padding:6px 0;overflow:hidden}
-    .cat-nav-inner{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-    .cat-pill{padding:5px 14px;border-radius:100px;font-size:.8rem;font-weight:700;background:#F2F6F3;color:#2C5E43;border:1.5px solid #D8E8E0;white-space:nowrap;cursor:pointer}
-    .cat-pill.active{background:#2C5E43;color:#fff;border-color:#2C5E43}
-    .search-wrap{position:relative;width:100%;display:flex}
-    .search-input{flex:1;padding:10px 16px;border:2px solid #EAEAEA;border-right:none;border-radius:100px 0 0 100px;background:#F8F5F2;color:#1C1C1C;font-size:.9rem;outline:none;font-family:inherit}
-    .search-btn{padding:10px 16px;background:#9E1B1B;color:#fff;border-radius:0 100px 100px 0;font-size:.9rem;flex-shrink:0;border:none;cursor:pointer}
-    .desktop-search{display:none}
-    @media(min-width:640px){.desktop-search{display:flex!important;flex:1;max-width:500px}}
-    .header-mobile-search{padding:6px 0 8px}
-    @media(min-width:640px){.header-mobile-search{display:none!important}}
-    .hero{position:relative;overflow:hidden;padding:48px 0;color:#fff}
-    .hero::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(160deg,#4a0000 0%,#7f0000 35%,#9E1B1B 65%,#C8580A 100%)}
-    .hero-inner{display:flex;align-items:center;justify-content:space-between;gap:32px;position:relative;z-index:2}
-    .hero-text{flex:1}
-    .hero-eyebrow{font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.8;margin-bottom:8px}
-    .hero-headline{font-family:'Baloo 2',sans-serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.1;margin-bottom:14px}
-    .hero-headline .fresh{color:#fff}
-    .hero-headline .local{color:#D4AF37}
-    .hero-headline .need{color:#fff}
-    .hero-sub{opacity:.85;font-size:1rem;margin-bottom:24px;line-height:1.5}
-    .hero-cta-row{display:flex;gap:12px;flex-wrap:wrap}
-    .accent{color:#D4AF37}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:100px;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
-    .btn-primary{background:#fff;color:#9E1B1B}
-    .btn-wa{background:#25d366;color:#fff}
-    .btn-outline{background:transparent;color:#9E1B1B;border:2px solid #9E1B1B}
-    .btn-full{width:100%;justify-content:center}
-    .btn-lg{padding:14px 28px;font-size:1.05rem}
-    .section{padding:40px 0}
-    .section-header{margin-bottom:28px;text-align:center}
-    .section-title{font-size:clamp(1.4rem,3vw,2rem);color:#1C1C1C;margin-bottom:6px;font-family:'Baloo 2',sans-serif;font-weight:800}
-    .section-sub{color:#8A8A8A;font-size:.9rem}
-    .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-    .cat-card{background:#fff;border:1.5px solid #EAEAEA;border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
-    .cat-card-icon{font-size:1.8rem}
-    .cat-card-name{font-size:.8rem;font-weight:800;color:#4A4A4A}
-    .cat-card-count{font-size:.72rem;color:#8A8A8A}
-    .filters-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-    .filter-chips{display:flex;gap:8px;flex-wrap:wrap}
-    .chip{padding:6px 14px;border-radius:100px;font-size:.82rem;font-weight:700;background:#F8F5F2;border:1.5px solid #EAEAEA;color:#4A4A4A;cursor:pointer}
-    .chip.active{background:#9E1B1B;color:#fff;border-color:#9E1B1B}
-    .sort-select{padding:8px 14px;border-radius:100px;border:1.5px solid #EAEAEA;background:#fff;color:#1C1C1C;font-size:.85rem;font-weight:600;outline:none;cursor:pointer;font-family:inherit}
-    .product-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-    @media(min-width:480px){.product-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
-    @media(min-width:900px){.product-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-    .product-grid--scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
-    .product-grid--scroll .product-card{flex-shrink:0;width:180px}
-    .product-card{background:#fff;border:1px solid #EAEAEA;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-    .product-card-img-wrap{position:relative;padding-top:100%;background:#F8F5F2;overflow:hidden}
-    .product-card-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px}
-    .product-card-badge{position:absolute;top:8px;left:8px;background:#C5A059;color:#fff;font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:100px;text-transform:uppercase}
-    .product-card-badge--oos{background:#8A8A8A}
-    .product-card-badge--sale{background:#2C5E43}
-    .product-card-wish{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #EAEAEA;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#8A8A8A;cursor:pointer;z-index:2}
-    .product-card-wish.wished{color:#9E1B1B;border-color:#9E1B1B}
-    .product-card-body{padding:10px 10px 0;flex:1;display:flex;flex-direction:column;gap:4px}
-    .product-card-hi{font-size:.74rem;color:#666;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-    .product-card-name{font-size:.82rem;font-weight:800;color:#1C1C1C;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .product-card-meta{font-size:.7rem;color:#8A8A8A;display:flex;gap:6px;flex-wrap:wrap}
-    .product-card-meta span{background:#F8F5F2;padding:1px 6px;border-radius:100px;border:1px solid #EAEAEA}
-    .product-card-price{font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:800;color:#9E1B1B;margin-top:4px}
-    .original{font-size:.8rem;color:#8A8A8A;text-decoration:line-through;font-weight:600;margin-left:4px}
-    .product-card-avail{font-size:.7rem;font-weight:700;margin-top:2px}
-    .in-stock{color:#2C5E43}.out-stock{color:#9E1B1B}
-    .product-card-footer{padding:8px 10px 10px;display:flex;gap:6px;flex-direction:column}
-    .btn-add{width:100%;padding:8px;font-size:.82rem;border-radius:10px;font-weight:700;background:#9E1B1B;color:#fff;border:none;cursor:pointer;font-family:inherit}
-    .btn-add:disabled{background:#EAEAEA;color:#8A8A8A;cursor:not-allowed}
-    .btn-qv{width:100%;padding:6px;font-size:.78rem;border-radius:10px;font-weight:700;background:#F8F5F2;border:1.5px solid #EAEAEA;color:#4A4A4A;cursor:pointer;font-family:inherit}
-    .qty-stepper{display:flex;align-items:center;gap:6px;width:100%}
-    .qty-stepper button{width:30px;height:30px;border-radius:8px;background:#fff0f0;border:1.5px solid #9E1B1B;color:#9E1B1B;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-    .qty-val{flex:1;text-align:center;font-weight:800;font-size:.9rem}
-    .load-more-wrap{text-align:center;padding:24px 0}
-    .loading-state,.error-state{text-align:center;padding:60px 20px;color:#8A8A8A}
-    .spinner{width:44px;height:44px;border:4px solid #EAEAEA;border-top-color:#9E1B1B;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .wholesale-section{background:#F2F6F3}
-    .wholesale-card{background:linear-gradient(135deg,#1e4a33,#2C5E43);border-radius:16px;padding:32px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-    .wholesale-text h2{color:#fff;font-size:1.5rem;margin-bottom:6px}
-    .wholesale-text p{color:rgba(255,255,255,.85);font-size:.95rem}
-    .info-grid{display:grid;gap:20px}
-    @media(min-width:640px){.info-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
-    .info-card{background:#fff;border:1.5px solid #EAEAEA;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
-    .info-icon{font-size:1.8rem;color:#9E1B1B}
-    .hours-list li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #EAEAEA;font-size:.9rem;color:#4A4A4A}
-    .contact-list li,.contact-list a{display:flex;align-items:center;gap:8px;font-size:.9rem;color:#4A4A4A;padding:4px 0;text-decoration:none}
-    .contact-list i{color:#9E1B1B;width:16px;flex-shrink:0}
-    .faq-section{background:#F8F5F2}
-    .faq-list{display:flex;flex-direction:column;gap:10px;max-width:760px;margin-inline:auto}
-    .faq-item{background:#fff;border:1.5px solid #EAEAEA;border-radius:16px;overflow:hidden}
-    .faq-item summary{padding:16px 20px;cursor:pointer;font-weight:700;font-size:.95rem;list-style:none;display:flex;justify-content:space-between;align-items:center;color:#1C1C1C}
-    .faq-item p{padding:0 20px 16px;color:#4A4A4A;font-size:.9rem;line-height:1.6}
-    .map-embed-wrap{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #EAEAEA}
-    .map-btn{position:absolute;bottom:16px;left:50%;transform:translateX(-50%)}
-    .footer{background:linear-gradient(135deg,#4a0000,#6b0000);color:rgba(255,255,255,.88);padding:32px 0}
-    .footer-inner{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-    .footer-disclaimer{font-size:.8rem;opacity:.75;max-width:500px;line-height:1.5}
-    .footer-copy{font-size:.75rem;opacity:.55}
-    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(4px)}
-    .modal{background:#fff;border-radius:16px;max-width:560px;width:100%;position:relative;max-height:90vh;overflow-y:auto}
-    .modal-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:#F8F5F2;border:1.5px solid #EAEAEA;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#4A4A4A;z-index:2;cursor:pointer}
-    .modal h2{padding:20px 52px 0 20px;font-size:1.2rem;color:#1C1C1C}
-    .qv-content{display:grid}
-    @media(min-width:480px){.qv-content{grid-template-columns:1fr 1fr}}
-    .qv-img-wrap{background:#F8F5F2;padding:24px;display:flex;align-items:center;justify-content:center;min-height:220px}
-    .qv-img{max-height:220px;object-fit:contain;border-radius:10px}
-    .qv-info{padding:20px}
-    .qv-cat{font-size:.75rem;font-weight:700;color:#2C5E43;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-    .qv-name{font-size:1.1rem;font-weight:800;margin-bottom:8px;color:#1C1C1C}
-    .qv-desc{font-size:.85rem;color:#8A8A8A;margin-bottom:12px;line-height:1.5}
-    .qv-metas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-    .qv-meta-tag{font-size:.72rem;background:#F8F5F2;border:1px solid #EAEAEA;border-radius:100px;padding:3px 10px;color:#4A4A4A;font-weight:700}
-    .qv-price{font-family:'Baloo 2',sans-serif;font-size:1.4rem;font-weight:900;color:#9E1B1B;margin-bottom:4px}
-    .qv-price-label{font-size:.7rem;color:#8A8A8A;margin-bottom:12px}
-    .qv-avail{font-size:.8rem;font-weight:700;margin-bottom:16px}
-    .qv-actions{display:flex;flex-direction:column;gap:8px}
-    .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;justify-content:flex-end}
-    .cart-drawer{background:#fff;width:100%;max-width:400px;height:100%;display:flex;flex-direction:column;overflow:hidden}
-    .drawer-header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;border-bottom:1px solid #EAEAEA}
-    .drawer-header h2{font-size:1.1rem;display:flex;align-items:center;gap:8px;color:#1C1C1C}
-    .drawer-header .modal-close{position:static;width:32px;height:32px}
-    .cart-items{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
-    .cart-footer{padding:12px 16px;border-top:1px solid #EAEAEA;display:flex;flex-direction:column;gap:10px}
-    .cart-total{display:flex;justify-content:space-between;font-size:1rem;font-weight:800;color:#1C1C1C}
-    .cart-total-mrp{font-size:.7rem;color:#8A8A8A;text-align:right;margin-top:-6px}
-    .disclaimer-banner{background:#FFF9E6;border-bottom:2px solid #E8B84B;padding:10px 16px;font-size:.82rem;color:#7A5200;line-height:1.4}
-    .disclaimer-banner .container{display:flex;gap:10px;align-items:flex-start}
-    .disclaimer-banner--sm{margin:0 0 12px;border-radius:10px;border:1.5px solid #E8B84B;padding:8px 12px;border-bottom-width:1.5px}
-    .floating-btns{position:fixed;bottom:80px;right:16px;display:flex;flex-direction:column;gap:10px;z-index:800}
-    @media(min-width:640px){.floating-btns{bottom:20px}}
-    .fab{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:0 4px 16px rgba(0,0,0,.25);color:#fff;text-decoration:none;border:none;cursor:pointer}
-    .fab-wa{background:#25d366}.fab-call{background:#9E1B1B}.fab-loc{background:#C5A059}
-    .fab-top{background:#4A4A4A;opacity:0;pointer-events:none;transition:opacity .3s}
-    .fab-top.visible{opacity:1;pointer-events:auto}
-    .search-suggestions{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #EAEAEA;border-radius:16px;box-shadow:0 6px 32px rgba(0,0,0,.10);max-height:320px;overflow-y:auto;z-index:1000;display:none}
-    .search-suggestions.open{display:block}
-    .suggestion-item{padding:10px 16px;cursor:pointer;font-size:.9rem;border-bottom:1px solid #EAEAEA;display:flex;gap:10px;align-items:center}
-    .suggestion-item:hover{background:#fff0f0}
-    .suggestion-thumb{width:36px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0}
-    .suggestion-name{font-weight:700;font-size:.85rem;color:#1C1C1C}
-    .suggestion-meta{font-size:.75rem;color:#8A8A8A}
-    .dark-mode{background:#0D1117 !important;color:#E2E8F0 !important}
-    .dark-mode .header{background:#161B22;border-bottom:1px solid #30363D}
-    .dark-mode .product-card,.dark-mode .modal,.dark-mode .cart-drawer,.dark-mode .info-card,.dark-mode .faq-item,.dark-mode .search-suggestions{background:#1A2030;border-color:#30363D;color:#E2E8F0}
-    .dark-mode .search-input{background:rgba(255,255,255,.06);color:#E2E8F0;border-color:#30363D}
-    .dark-mode .btn-qv,.dark-mode .sort-select{background:rgba(255,255,255,.05);border-color:#30363D;color:#A0AEC0}
-    .dark-mode .chip{background:rgba(255,255,255,.05);border-color:#30363D;color:#A0AEC0}
-    .dark-mode .chip.active{background:#E63946;color:#fff;border-color:#E63946}
-    .dark-mode .cat-card{background:#1A2030;border-color:#30363D}
-    .dark-mode .cat-pill{background:rgba(255,255,255,.05);color:#A0AEC0;border-color:rgba(212,175,55,.25)}
-    .dark-mode .cat-pill.active{background:#E63946;color:#fff;border-color:#E63946}
-    .dark-mode .disclaimer-banner{background:rgba(212,175,55,.08);border-color:rgba(212,175,55,.4);color:#D4AF37}
-    .dark-mode .cart-item{background:rgba(255,255,255,.04);border-color:#30363D}
-    .dark-mode .form-group input,.dark-mode .form-group textarea{background:rgba(255,255,255,.05);color:#E2E8F0;border-color:#30363D}
-    .dark-mode .product-card-name,.dark-mode .cart-item-name,.dark-mode .drawer-header h2,.dark-mode .section-title{color:#E2E8F0}
-    .dark-mode .product-card-meta span{background:rgba(255,255,255,.05);border-color:#30363D}
-    .dark-mode .product-card-price{color:#D4AF37}
-    .dark-mode .hero::before{background:linear-gradient(135deg,#1A1C23 0%,#0D1117 100%)}
-    .dark-mode .footer{background:linear-gradient(135deg,#0D1117,#161B22);border-top:1px solid rgba(212,175,55,.2)}
-    .hero-badge-ring{display:flex;gap:16px}
-    .hero-badge{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);border-radius:16px;padding:16px 20px;text-align:center;backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.8rem;font-weight:700;min-width:90px}
-    .hero-badge i{font-size:1.6rem}
-    .hero-art{flex-shrink:0;display:none}
-    @media(min-width:640px){.hero-art{display:flex}}
-    .form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
-    .form-group label{font-size:.85rem;font-weight:700;color:#1C1C1C}
-    .form-group input,.form-group textarea{padding:10px 14px;border:2px solid #EAEAEA;border-radius:10px;background:#F8F5F2;color:#1C1C1C;font-size:.9rem;outline:none;font-family:inherit;resize:none}
-    .radio-group{display:flex;gap:12px;flex-wrap:wrap}
-    .radio-label{display:flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid #EAEAEA;border-radius:10px;cursor:pointer;font-weight:700;font-size:.88rem}
-    .radio-label input{position:absolute;opacity:0;pointer-events:none}
-    .field-error{font-size:.75rem;color:#9E1B1B;min-height:14px}
-    .checkout-order-summary{background:#F8F5F2;border:1.5px solid #EAEAEA;border-radius:10px;padding:12px;margin-bottom:16px;font-size:.82rem;max-height:160px;overflow-y:auto;color:#4A4A4A}
-    .checkout-total-row{display:flex;justify-content:space-between;padding:8px 0 0;border-top:1px solid #EAEAEA;font-weight:800;color:#1C1C1C;font-size:.88rem}
-    /* ---- REVIEWS ---- */
-    .review-section{background:var(--surface2,#F8F5F2)}
-    .dark-mode .review-section{background:#0D1117}
-    .reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:28px}
-    .review-card{background:#fff;border:1.5px solid #EAEAEA;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 12px rgba(0,0,0,.06);position:relative}
-    .dark-mode .review-card{background:#1A2030;border-color:#30363D}
-    .review-card-stars{color:#f5a623;font-size:1.1rem;letter-spacing:2px}
-    .review-card-text{font-size:.9rem;color:#4A4A4A;line-height:1.6;flex:1}
-    .dark-mode .review-card-text{color:#A0AEC0}
-    .review-card-name{font-size:.8rem;font-weight:800;color:#9E1B1B;margin-top:4px}
-    .dark-mode .review-card-name{color:#E63946}
-    .review-card-date{font-size:.72rem;color:#8A8A8A}
-    .review-loading{text-align:center;padding:40px 20px;color:#8A8A8A;grid-column:1/-1}
-    .review-empty{text-align:center;padding:32px;color:#8A8A8A;grid-column:1/-1;font-size:.9rem}
-    .review-avg-wrap{text-align:center;margin-bottom:28px;display:flex;align-items:center;justify-content:center;gap:10px}
-    .review-avg-stars{color:#f5a623;font-size:1.4rem;letter-spacing:2px}
-    .review-avg-text{font-size:.9rem;font-weight:700;color:#4A4A4A}
-    .dark-mode .review-avg-text{color:#A0AEC0}
-    .review-form-wrap{background:#fff;border:1.5px solid #EAEAEA;border-radius:16px;padding:24px;max-width:560px;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-    .dark-mode .review-form-wrap{background:#1A2030;border-color:#30363D}
-    .review-form-title{font-size:1.1rem;font-weight:800;color:#1C1C1C;margin-bottom:4px}
-    .dark-mode .review-form-title{color:#E2E8F0}
-    .review-form-sub{font-size:.83rem;color:#8A8A8A;margin-bottom:18px}
-    .review-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
-    .review-field label{font-size:.84rem;font-weight:700;color:#4A4A4A}
-    .dark-mode .review-field label{color:#A0AEC0}
-    .review-field input,.review-field textarea{padding:10px 14px;border:2px solid #EAEAEA;border-radius:10px;background:#F8F5F2;color:#1C1C1C;font-size:.9rem;outline:none;font-family:inherit;resize:vertical;transition:border-color .2s}
-    .review-field input:focus,.review-field textarea:focus{border-color:#9E1B1B}
-    .dark-mode .review-field input,.dark-mode .review-field textarea{background:rgba(255,255,255,.05);color:#E2E8F0;border-color:#30363D}
-    .dark-mode .review-field input:focus,.dark-mode .review-field textarea:focus{border-color:#E63946}
-    .star-picker{display:flex;gap:6px;font-size:2rem;cursor:pointer}
-    .star-pick{color:#D0D0D0;transition:color .15s,transform .15s;user-select:none}
-    .star-pick.active,.star-pick.hover{color:#f5a623;transform:scale(1.15)}
-    .rv-msg{padding:12px 16px;border-radius:10px;font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-top:10px}
-    .rv-msg--success{background:#e8f5ee;color:#1a7a4a;border:1.5px solid #b2dfcb}
-    .rv-msg--error{background:#fdecea;color:#c62828;border:1.5px solid #f5c6cb}
-    .dark-mode .rv-msg--success{background:#0a2a1a;color:#4caf88}
-    .dark-mode .rv-msg--error{background:#2a0a0a;color:#f48080}
-  </style>
 </head>
-<body class="light-mode">
+<body>
 
-  <!-- ===== STICKY HEADER ===== -->
-  <header class="header" id="header">
-    <div class="header-top">
-      <div class="container header-inner">
-        <!-- Logo -->
-       <!-- Logo -->
-<a href="#" class="logo" aria-label="Maya Mart Home">
-  <img src="MAYA MART LOGO RED.png" alt="Maya Mart" style="height:48px;width:auto;object-fit:contain;border-radius:12px;display:block;" />
-</a>
+<header class="head" id="head">
+  <div class="wrap head-row">
+    <a class="logo" href="#/" aria-label="Maya Mart, home"><img src="icons/logo-white.webp" alt="Maya Mart" width="107" height="34"></a>
+    <p class="where"><b id="shopNow">Maya Mart</b><span>Sahadatpura, Mau</span></p>
+    <div class="modes" id="modes" role="group" aria-label="Rate"><button type="button" data-m="retail">Retail</button><button type="button" data-m="wholesale">Wholesale</button></div>
+    <button class="hbtn wide" type="button" data-open="orders"><svg><use href="#i-list"/></svg>Mere orders</button>
+    <button class="hbtn wide" type="button" data-open="cart"><svg><use href="#i-cart"/></svg>Cart <b class="cnt" data-cart-count hidden></b></button>
+  </div>
+  <form class="wrap search" id="searchForm" role="search">
+    <svg><use href="#i-find"/></svg>
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Saamaan dhoondhiye" placeholder="आटा, chini, Maggi, sabun…">
+    <button type="button" id="qx" aria-label="Search hatayein" hidden><svg><use href="#i-x"/></svg></button>
+  </form>
+</header>
 
-        <!-- Desktop Search -->
-        <div class="search-wrap desktop-search">
-          <input type="text" id="searchInput" class="search-input" placeholder="Search: आटा, atta, chini, dal, sabun…" autocomplete="off" />
-          <button class="search-clear-btn" aria-label="Clear search" style="display:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a7060;font-size:1rem;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;z-index:2;"><i class="fa-solid fa-xmark"></i></button>
-          <button class="search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-          <div class="search-suggestions" id="searchSuggestions"></div>
-        </div>
+<main id="main"><div class="wrap" id="view"></div></main>
 
-        <!-- Header Actions -->
-        <div class="header-actions">
-          <button class="icon-btn" id="darkToggle" aria-label="Toggle dark mode" title="Dark Mode">
-            <i class="fa-solid fa-moon"></i>
-          </button>
-          <button class="icon-btn" id="wishlistBtn" aria-label="Wishlist" title="Wishlist">
-            <i class="fa-regular fa-heart"></i>
-            <span class="badge" id="wishlistCount">0</span>
-          </button>
-          <button class="icon-btn cart-btn" id="cartBtn" aria-label="Cart" title="Cart">
-            <i class="fa-solid fa-cart-shopping"></i>
-            <span class="badge" id="cartCount">0</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Mobile Search -->
-    <div class="header-mobile-search container">
-      <div class="search-wrap">
-        <input type="text" id="searchInputMobile" class="search-input" placeholder="आटा, atta, chini, dal…" autocomplete="off" />
-        <button class="search-clear-btn" aria-label="Clear search" style="display:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9a7060;font-size:1rem;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;z-index:2;"><i class="fa-solid fa-xmark"></i></button>
-        <button class="search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-        <div class="search-suggestions" id="searchSuggestionsMobile"></div>
-      </div>
-    </div>
-
-    <!-- Category Nav -->
-    <nav class="cat-nav" id="catNav" aria-label="Categories">
-      <div class="container cat-nav-inner">
-        <button class="cat-pill active" data-cat="ALL">🛒 All</button>
-        <!-- Populated by JS -->
-      </div>
-    </nav>
-  </header>
-
-  <!-- ===== MAIN ===== -->
-  <main>
-
-    <!-- MRP DISCLAIMER BANNER -->
-    <div class="disclaimer-banner">
-      <div class="container">
-        <i class="fa-solid fa-circle-info"></i>
-        <span>All prices shown are <strong>MRP (Maximum Retail Price)</strong>. Actual selling prices may vary based on quantity, offers, wholesale rates & store policies. Final pricing confirmed before order.</span>
-      </div>
-    </div>
-
-    <!-- HERO -->
-    <section class="hero" id="home">
-      <!-- Floating grocery icons background -->
-      <div class="hero-grocery-float" aria-hidden="true">
-        <span>🌶️</span><span>🧅</span><span>🌾</span><span>🥛</span>
-        <span>🫙</span><span>🧄</span><span>🍅</span><span>🥜</span>
-      </div>
-      <div class="container hero-inner" style="position:relative;z-index:1;">
-        <div class="hero-text">
-          <p class="hero-eyebrow">Welcome to Maya Mart</p>
-          <h1 class="hero-headline"><span class="fresh">Fresh.</span> <span class="local">Local.</span><br><span class="need">Everything You Need.</span></h1>
-          <p class="hero-sub"><span data-product-count>1300+</span> products · Home Delivery · Store Pickup<br>Order directly via WhatsApp</p>
-          <div class="hero-cta-row">
-            <a href="#products" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-            <a href="https://wa.me/919278224984" target="_blank" rel="noopener" class="btn btn-wa">
-              <i class="fa-brands fa-whatsapp"></i> WhatsApp Us
-            </a>
-          </div>
-        </div>
-        <div class="hero-art">
-          <div class="hero-badge-ring">
-            <div class="hero-badge">
-              <i class="fa-solid fa-truck-fast"></i>
-              <span>Home<br>Delivery</span>
-            </div>
-            <div class="hero-badge">
-              <i class="fa-solid fa-store"></i>
-              <span>Store<br>Pickup</span>
-            </div>
-            <div class="hero-badge">
-              <i class="fa-brands fa-whatsapp"></i>
-              <span>Order via<br>WhatsApp</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURED CATEGORIES -->
-    <section class="section" id="categories">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Shop by Category</h2>
-          <p class="section-sub">Browse our wide range of products</p>
-        </div>
-        <div class="cat-grid" id="catGrid">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- POPULAR / ALL PRODUCTS -->
-    <section class="section" id="products">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title" id="productsTitle">All Products</h2>
-          <p class="section-sub" id="productsSubtitle">Showing all products</p>
-          <p class="search-result-count" id="searchResultCount"></p>
-        </div>
-
-        <!-- Filters Row -->
-        <div class="filters-row">
-          <div class="filter-chips" id="filterChips">
-            <button class="chip active" data-filter="all">All</button>
-            <button class="chip" data-filter="instock">In Stock</button>
-            <button class="chip" data-filter="outofstock">Out of Stock</button>
-            <button class="chip" data-filter="sale">On Sale</button>
-          </div>
-          <div class="sort-wrap">
-            <label for="sortSelect" class="sr-only">Sort by</label>
-            <select id="sortSelect" class="sort-select">
-              <option value="default">Sort: Default</option>
-              <option value="price-low">Price: Low → High</option>
-              <option value="price-high">Price: High → Low</option>
-              <option value="alpha-az">A → Z</option>
-              <option value="alpha-za">Z → A</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Loading State -->
-        <div class="loading-state" id="loadingState">
-          <div class="spinner"></div>
-          <p>Loading products…</p>
-        </div>
-
-        <!-- Error State -->
-        <div class="error-state hidden" id="errorState">
-          <i class="fa-solid fa-triangle-exclamation"></i>
-          <p>Could not load products. Please check your internet and try again.</p>
-          <button class="btn btn-primary" id="retryBtn">Retry</button>
-        </div>
-
-        <!-- Product Grid -->
-        <div class="product-grid" id="productGrid"></div>
-
-        <!-- Load More -->
-        <div class="load-more-wrap hidden" id="loadMoreWrap">
-          <button class="btn btn-outline" id="loadMoreBtn">Load More Products</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- RECENTLY VIEWED -->
-    <section class="section hidden" id="recentSection">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Recently Viewed</h2>
-        </div>
-        <div class="product-grid product-grid--scroll" id="recentGrid"></div>
-      </div>
-    </section>
-
-    <!-- WHOLESALE CTA -->
-    <section class="section wholesale-section">
-      <div class="container">
-        <div class="wholesale-card">
-          <div class="wholesale-text">
-            <h2>Buying in Bulk?</h2>
-            <p>Get special wholesale pricing for large orders. Contact us directly for best rates.</p>
-          </div>
-          <button class="btn btn-wa btn-lg" id="wholesaleBtn">
-            <i class="fa-brands fa-whatsapp"></i> Request Wholesale Pricing
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT / INFO -->
-    <section class="section info-section" id="about">
-      <div class="container info-grid">
-        <!-- About -->
-        <div class="info-card">
-          <i class="fa-solid fa-store info-icon"></i>
-          <h3>About Maya Mart</h3>
-          <p>Maya Mart is a trusted retail and wholesale grocery store serving customers with <span data-product-count>1300+</span> products at best prices. Proprietor <strong>Amar Gupta</strong> ensures quality and value in every purchase.</p>
-        </div>
-        <!-- Hours -->
-        <div class="info-card" id="hours">
-          <i class="fa-solid fa-clock info-icon"></i>
-          <h3>Business Hours</h3>
-          <ul class="hours-list">
-            <li><span>Mon – Sat</span><span>8:00 AM – 9:00 PM</span></li>
-            <li><span>Sunday</span><span>9:00 AM – 8:00 PM</span></li>
-          </ul>
-        </div>
-        <!-- Contact -->
-        <div class="info-card" id="contact">
-          <i class="fa-solid fa-address-card info-icon"></i>
-          <h3>Contact Us</h3>
-          <ul class="contact-list">
-            <li><i class="fa-solid fa-user"></i> Amar Gupta (Proprietor)</li>
-            <li><a href="tel:9278224984"><i class="fa-solid fa-phone"></i> 9278224984</a></li>
-            <li><a href="https://wa.me/919278224984" target="_blank"><i class="fa-brands fa-whatsapp"></i> 9278224984 (WhatsApp)</a></li>
-            <li><a href="https://maps.app.goo.gl/5MK25kMDKi6SZQ7w6" target="_blank"><i class="fa-solid fa-location-dot"></i> View on Google Maps</a></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section faq-section" id="faq">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Frequently Asked Questions</h2>
-        </div>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary>How do I place an order?</summary>
-            <p>Add items to your cart, then click "Place Order". Your order details will be sent to us via WhatsApp for confirmation.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Do you offer home delivery?</summary>
-            <p>Yes! Select "Home Delivery" at checkout and provide your address. Delivery availability and charges will be confirmed by the store.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Are the prices on the website final?</summary>
-            <p>Prices shown are MRP. Actual prices may be lower based on offers, wholesale rates, and quantity discounts. Final price is confirmed before order.</p>
-          </details>
-          <details class="faq-item">
-            <summary>How do I get wholesale pricing?</summary>
-            <p>Click "Request Wholesale Pricing" and send us a WhatsApp message with your requirements. We'll get back with best rates.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Can I pay online?</summary>
-            <p>Payment is handled in-store or on delivery. We accept cash and UPI.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- LOCATION MAP -->
-    <section class="section location-section" id="location">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Find Us</h2>
-          <p class="section-sub">Visit Maya Mart in store</p>
-        </div>
-        <div class="map-embed-wrap">
-          <iframe
-            src="https://maps.google.com/maps?q=Maya+Mart+By+Pass+Road+Sahadatpura+Mau+Uttar+Pradesh+275101&output=embed&z=17"
-            width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade" title="Maya Mart location"
-          ></iframe>
-          <a href="https://maps.app.goo.gl/5MK25kMDKi6SZQ7w6" target="_blank" rel="noopener" class="btn btn-primary map-btn">
-            <i class="fa-solid fa-diamond-turn-right"></i> Get Directions
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ===== FOOTER ===== -->
-
-  <!-- ===== REVIEWS SECTION ===== -->
-  <section class="section review-section" id="reviews">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">⭐ Customer Reviews</h2>
-        <p class="section-sub">What our customers say about Maya Mart</p>
-      </div>
-
-      <!-- Reviews display -->
-      <div class="reviews-grid" id="reviewsGrid">
-        <div class="review-loading">
-          <div class="spinner"></div>
-          <p>Loading reviews…</p>
-        </div>
-      </div>
-
-      <!-- Average rating bar -->
-      <div class="review-avg-wrap hidden" id="reviewAvgWrap">
-        <div class="review-avg-stars" id="reviewAvgStars"></div>
-        <div class="review-avg-text" id="reviewAvgText"></div>
-      </div>
-
-      <!-- Submit form -->
-      <div class="review-form-wrap">
-        <h3 class="review-form-title">Leave a Review</h3>
-        <p class="review-form-sub">Shopped at Maya Mart? Share your experience!</p>
-
-        <div class="review-form" id="reviewForm">
-          <div class="review-field">
-            <label for="rvName">Your Name *</label>
-            <input type="text" id="rvName" placeholder="e.g. Ramesh Kumar" maxlength="60" autocomplete="name" />
-          </div>
-
-          <div class="review-field">
-            <label>Rating *</label>
-            <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Rating">
-              <span class="star-pick" data-val="1" aria-label="1 star">★</span>
-              <span class="star-pick" data-val="2" aria-label="2 stars">★</span>
-              <span class="star-pick" data-val="3" aria-label="3 stars">★</span>
-              <span class="star-pick" data-val="4" aria-label="4 stars">★</span>
-              <span class="star-pick" data-val="5" aria-label="5 stars">★</span>
-            </div>
-          </div>
-
-          <div class="review-field">
-            <label for="rvText">Your Review *</label>
-            <textarea id="rvText" rows="3" placeholder="Tell others about your experience…" maxlength="500"></textarea>
-          </div>
-
-          <button class="btn btn-primary btn-full" id="rvSubmitBtn" type="button">
-            <i class="fa-solid fa-paper-plane"></i> Submit Review
-          </button>
-
-          <div class="rv-msg rv-msg--success hidden" id="rvSuccess">
-            <i class="fa-solid fa-circle-check"></i>
-            Review submitted! It'll appear after approval. Thank you!
-          </div>
-          <div class="rv-msg rv-msg--error hidden" id="rvError">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            Something went wrong. Please try again.
-          </div>
-        </div>
-      </div>
-    </div>
+<div id="info">
+  <section class="wrap block" id="reviews">
+    <h2>Grahak kya kehte hain</h2>
+    <p class="avg" id="rvAvg" hidden></p>
+    <div class="rv-row" id="rvList"></div>
+    <button class="btn line" type="button" id="rvOpen">Apna review likhiye</button>
   </section>
 
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-logo">
-       <img src="MAYA MART LOGO RED.png" alt="Maya Mart" style="height:38px;width:auto;object-fit:contain;border-radius:10px;filter:brightness(0) invert(1);display:block;margin:0 auto;" />
-<div class="logo-sub" style="color:rgba(255,255,255,.7);margin-top:4px;text-align:center;">Proprietor: Amar Gupta</div>
-      </div>
-      <p class="footer-disclaimer">All prices shown are MRP. Final selling price may vary.</p>
-      <p class="footer-copy">© 2025 Maya Mart. All rights reserved.</p>
+  <section class="wrap block faq" id="faq">
+    <h2>Aksar poochhe jaane wale sawaal</h2>
+    <details><summary>Order kaise karein?</summary><p>Saamaan cart mein daaliye, naam aur mobile number likhiye, aur "Order bhejiye" dabaiye. Order WhatsApp par dukan ko mil jata hai aur dukan aapko confirm karti hai.</p></details>
+    <details><summary>Ghar par delivery hoti hai?</summary><p>Haan. Cart mein "Home delivery" chuniye aur pata likhiye. Charge cart mein dikh jata hai.</p></details>
+    <details><summary>Daam pakka hai?</summary><p>Daam dukan ki sheet se seedhe aate hain. Aakhri daam dukan order confirm karte samay batati hai.</p></details>
+    <details><summary>Dukandaar ke liye wholesale rate?</summary><p>Upar "Wholesale" dabaiye. Jis saamaan ka wholesale rate hai, wahi rate dikhega. Bade order ke liye <a href="https://wa.me/919278224984?text=Namaste%2C%20mujhe%20wholesale%20rate%20chahiye." target="_blank" rel="noopener">WhatsApp kariye</a>.</p></details>
+  </section>
+
+  <section class="wrap block find" id="location">
+    <div><h2>Dukan par aaiye</h2>
+      <p>Maya Mart, By Pass Road, Sahadatpura, Mau, Uttar Pradesh 275101</p>
+      <p id="hours"></p>
+      <div class="acts"><a class="btn" href="https://maps.app.goo.gl/5MK25kMDKi6SZQ7w6" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Rasta dekhiye</a><a class="btn line" href="tel:+919278224984"><svg><use href="#i-tel"/></svg>Call kariye</a><a class="btn line" href="https://wa.me/919278224984" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>WhatsApp</a></div>
     </div>
-  </footer>
+    <iframe src="https://maps.google.com/maps?q=Maya+Mart+By+Pass+Road+Sahadatpura+Mau+Uttar+Pradesh+275101&output=embed&z=16" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Maya Mart ka naksha"></iframe>
+  </section>
+  <footer><div class="wrap"><p>Maya Mart. Proprietor: Amar Gupta</p><p>© 2026 Maya Mart, Mau</p></div></footer>
+</div>
 
-  <!-- ===== MODALS ===== -->
+<button class="cartbar" id="cartbar" type="button" data-open="cart" hidden></button>
+<nav class="tabs" aria-label="Main">
+  <a href="#/" data-tab="home"><svg><use href="#i-home"/></svg>Home</a>
+  <a href="#/all" data-tab="all"><svg><use href="#i-grid"/></svg>Categories</a>
+  <button type="button" data-open="orders"><svg><use href="#i-list"/></svg>Mere orders</button>
+  <button type="button" data-open="cart"><svg><use href="#i-cart"/></svg>Cart<b class="cnt" data-cart-count hidden></b></button>
+</nav>
 
-  <!-- Quick View Modal -->
-  <div class="modal-overlay hidden" id="quickViewOverlay" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
-    <div class="modal">
-      <button class="modal-close" id="qvClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-      <div class="qv-content" id="qvContent"></div>
-    </div>
-  </div>
+<div class="ov" id="ov" hidden></div>
+<div class="toast" id="mmToast" role="status"></div>
 
-  <!-- Cart Drawer -->
-  <div class="drawer-overlay hidden" id="cartOverlay">
-    <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Shopping Cart">
-      <div class="drawer-header">
-        <h2><i class="fa-solid fa-cart-shopping"></i> Your Cart</h2>
-        <button class="modal-close" id="cartClose" aria-label="Close cart"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="disclaimer-banner disclaimer-banner--sm">
-        <i class="fa-solid fa-circle-info"></i>
-        <span>Prices shown are MRP. Final amount confirmed by store.</span>
-      </div>
-      <div class="cart-items" id="cartItems"></div>
-      <div class="cart-footer" id="cartFooter"></div>
-    </aside>
-  </div>
-
-  <!-- Wishlist Drawer -->
-  <div class="drawer-overlay hidden" id="wishlistOverlay">
-    <aside class="cart-drawer" id="wishlistDrawer" role="dialog" aria-modal="true" aria-label="Wishlist">
-      <div class="drawer-header">
-        <h2><i class="fa-regular fa-heart"></i> Wishlist</h2>
-        <button class="modal-close" id="wishlistClose" aria-label="Close wishlist"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="cart-items" id="wishlistItems"></div>
-    </aside>
-  </div>
-
-  <!-- Checkout Modal -->
-  <div class="modal-overlay hidden" id="checkoutOverlay" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-    <div class="modal modal--checkout">
-      <button class="modal-close" id="checkoutClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-      <h2 id="checkoutTitle"><i class="fa-brands fa-whatsapp"></i> Place Your Order</h2>
-      <div class="disclaimer-banner disclaimer-banner--sm">
-        <i class="fa-solid fa-circle-info"></i>
-        <span>MRP prices shown. Final price confirmed by Maya Mart before delivery.</span>
-      </div>
-      <div class="checkout-form" id="checkoutForm">
-        <div class="form-group">
-          <label for="custName">Customer Name *</label>
-          <input type="text" id="custName" placeholder="Your full name" required />
-          <span class="field-error" id="custNameErr"></span>
-        </div>
-        <div class="form-group">
-          <label for="custPhone">Mobile Number *</label>
-          <input type="tel" id="custPhone" placeholder="10-digit mobile number" required maxlength="10" />
-          <span class="field-error" id="custPhoneErr"></span>
-        </div>
-        <div class="form-group">
-          <label>Order Type *</label>
-          <div class="radio-group">
-            <label class="radio-label">
-              <input type="radio" name="orderType" value="Home Delivery" id="orderDelivery" />
-              <span><i class="fa-solid fa-truck-fast"></i> Home Delivery</span>
-            </label>
-            <label class="radio-label">
-              <input type="radio" name="orderType" value="Store Pickup" id="orderPickup" />
-              <span><i class="fa-solid fa-store"></i> Store Pickup</span>
-            </label>
-          </div>
-          <span class="field-error" id="orderTypeErr"></span>
-        </div>
-        <div class="form-group" id="addressGroup">
-          <label for="custAddress">Delivery Address *</label>
-          <textarea id="custAddress" placeholder="Full delivery address" rows="3"></textarea>
-          <span class="field-error" id="custAddressErr"></span>
-        </div>
-        <div class="checkout-order-summary" id="checkoutSummary"></div>
-        <button class="btn btn-wa btn-full" id="placeOrderBtn">
-          <i class="fa-brands fa-whatsapp"></i> Send Order via WhatsApp
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== FLOATING BUTTONS ===== -->
-  <div class="floating-btns">
-    <a href="https://wa.me/919278224984" target="_blank" rel="noopener" class="fab fab-wa" title="WhatsApp" aria-label="WhatsApp">
-      <i class="fa-brands fa-whatsapp"></i>
-    </a>
-    <a href="tel:9278224984" class="fab fab-call" title="Call" aria-label="Call us">
-      <i class="fa-solid fa-phone"></i>
-    </a>
-    <a href="https://maps.app.goo.gl/5MK25kMDKi6SZQ7w6" target="_blank" rel="noopener" class="fab fab-loc" title="Location" aria-label="Get directions">
-      <i class="fa-solid fa-location-dot"></i>
-    </a>
-    <button class="fab fab-top" id="backToTop" title="Back to top" aria-label="Back to top">
-      <i class="fa-solid fa-chevron-up"></i>
-    </button>
-  </div>
-
-  <script src="js/extras.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/sw-register.js"></script>
-  <script src="js/reviews.js"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.5l2.2 11h10.1L20 7.5H6.4M9 20h.01M17 20h.01"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.300-4A8 8 0 1 1 8.500 19zM8.500 11h7M8.500 14h4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 20S4 15.200 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.200 12 20 12 20z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.500 10.700l7-4M8.500 13.300l7 4M6 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM18 8a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM18 21a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+</defs></svg>
+<script src="js/extras.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/app.js"></script>
+<script src="js/reviews.js"></script>
+<script src="js/sw-register.js"></script>
 </body>
 </html>

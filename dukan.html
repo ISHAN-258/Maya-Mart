@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; media-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7d1414">
+<title>माया मार्ट – दुकान</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="dukan.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dukan.css">
+</head>
+<body>
+<header class="top">
+  <img src="icons/logo-white.webp" alt="माया मार्ट" width="101" height="32">
+  <button class="sync" id="sync" type="button"></button>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs" id="tabs" aria-label="दुकान">
+  <button data-tab="bolo" type="button"><svg><use href="#i-mic"/></svg>बोलिए</button>
+  <button data-tab="aaj" type="button"><svg><use href="#book"/></svg>हिसाब</button>
+  <button data-tab="udhaar" type="button"><svg><use href="#user"/></svg>उधार</button>
+  <button data-tab="orders" type="button"><svg><use href="#bag"/></svg>ऑर्डर<b class="dot" hidden></b></button>
+  <button data-tab="reviews" type="button"><svg><use href="#star"/></svg>रिव्यू<b class="dot" hidden></b></button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="slip" class="slip"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></g></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></g></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M5 8h14l1 12H4zM9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></symbol>
+</defs></svg>
+<script src="js/extras.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/parse.js"></script>
+<script src="js/dukan.js"></script>
+</body>
+</html>

@@ -6,13 +6,20 @@
    Change CACHE_NAME whenever this file's caching rules change.
    ============================================= */
 
-const CACHE_NAME = 'maya-mart-v3';
+const CACHE_NAME = 'maya-mart-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/css/style.css',
   '/js/extras.js',
+  '/js/catalog.js',
   '/js/app.js',
+  '/js/reviews.js',
+  '/dukan.html',
+  '/css/dukan.css',
+  '/js/parse.js',
+  '/js/dukan.js',
+  '/icons/logo-white.webp',
   '/manifest.json',
 ];
 
@@ -49,7 +56,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
 
   // Google Sheets data → network only (live prices and stock)
-  if (url.hostname === 'docs.google.com' || url.hostname.endsWith('script.google.com')) {
+  if (url.hostname === 'docs.google.com' || url.hostname.endsWith('script.google.com') || url.hostname.endsWith('googleusercontent.com')) {
     event.respondWith(fetch(req).catch(() => new Response('', { status: 503 })));
     return;
   }
