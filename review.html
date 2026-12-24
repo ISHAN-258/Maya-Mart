@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https:; media-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maya Mart — apna review dijiye</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg">
@@ -64,32 +66,6 @@
   </section>
 </main>
 <script src="js/extras.js"></script>
-<script>
-  let rating = 0;
-  const $ = s => document.querySelector(s);
-  $('#stars').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    rating = +b.dataset.v;
-    document.querySelectorAll('#stars button').forEach(x => { x.classList.toggle('on', +x.dataset.v <= rating); x.setAttribute('aria-checked', +x.dataset.v === rating); });
-  };
-  $('#chips').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const t = $('#text'); t.value = (t.value ? t.value.trim() + '. ' : '') + b.textContent; t.focus();
-  };
-  loadShopSettings('1D_ksWAPlSRWVZgz3kaQi3-k8MygM-wxjZnkYLu1Dum0');
-  $('#send').onclick = async () => {
-    const name = $('#name').value.trim(), review = $('#text').value.trim();
-    const err = $('#err'); err.hidden = true;
-    if (!rating) { err.textContent = 'Stars chuniye'; err.hidden = false; return; }
-    if (!name || review.length < 3) { err.textContent = 'Naam aur review dono likhiye'; err.hidden = false; return; }
-    $('#send').disabled = true; $('#send').textContent = 'Bhej rahe hain…';
-    try { await submitReview({ name, review, rating }); } catch (e) { /* no-cors: assume sent */ }
-    // copy for Google, then offer the Google review page
-    try { await navigator.clipboard.writeText(review); } catch (e) {}
-    const g = (MM.settings || {}).google_review_url;
-    $('#formCard').hidden = true; $('#doneCard').hidden = false;
-    if (g && rating >= 4) { $('#gStep').hidden = false; const a = $('#gBtn'); a.href = g; a.hidden = false; }
-  };
-</script>
+<script src="js/review-page.js"></script>
 </body>
 </html>

@@ -833,7 +833,7 @@ function openQuickView(p) {
   document.getElementById('qvContent').innerHTML = `
     <div class="qv-img-wrap">
       <img class="qv-img" src="${escHtml(p.image)}" alt="${escHtml(p.title)}" loading="lazy"
-           onerror="this.src=getCatFallbackSvg('${escHtml(p.category)}');this.onerror=null" />
+           data-cat="${escHtml(p.category)}" data-fallback />
     </div>
     <div class="qv-info">
       <div class="qv-cat">${titleCase(p.category)}</div>
@@ -1070,7 +1070,7 @@ function renderRecentlyViewed() {
         <img src="${escHtml(r.image)}" alt="${escHtml(r.title)}"
              data-cat="${escHtml(r.category||'DEFAULT')}" data-pid="${escHtml(r.id)}"
              style="width:100%;height:100%;object-fit:contain;padding:6px;"
-             onerror="this.src=getCatFallbackSvg(this.dataset.cat,this.dataset.pid);this.onerror=null" />
+             data-fallback />
       </div>
       <div style="padding:8px;flex:1;display:flex;flex-direction:column;gap:3px;">
         <div style="font-size:.75rem;font-weight:700;color:var(--text);line-height:1.3;
@@ -1252,7 +1252,7 @@ function renderCartPanel() {
     <div class="cart-item" data-id="${escHtml(item.id)}">
       <img class="cart-item-img" src="${escHtml(item.image)}" alt="${escHtml(item.title)}"
            data-cat="${escHtml(item.category||'DEFAULT')}" data-pid="${escHtml(item.id)}"
-           onerror="this.src=getCatFallbackSvg(this.dataset.cat,this.dataset.pid);this.onerror=null" />
+           data-fallback />
       <div class="cart-item-info">
         <div class="cart-item-name">${escHtml(item.title)}</div>
         <div class="cart-item-price">${item.price > 0 ? `₹${fmtMoney(item.price)}` : 'Confirm price'}</div>
@@ -1437,7 +1437,7 @@ function renderWishPanel() {
     <div class="wish-item" data-id="${escHtml(item.id)}">
       <img class="wish-item-img" src="${escHtml(item.image)}" alt="${escHtml(item.title)}"
            data-cat="${escHtml(item.category||'DEFAULT')}" data-pid="${escHtml(item.id)}"
-           onerror="this.src=getCatFallbackSvg(this.dataset.cat,this.dataset.pid);this.onerror=null" />
+           data-fallback />
       <div class="wish-item-info">
         <div class="wish-item-name">${escHtml(item.title)}</div>
         <div class="wish-item-price">${item.price > 0 ? `₹${item.price}` : '—'}</div>
@@ -1487,3 +1487,12 @@ function escHtml(str) {
 function titleCase(str) {
   return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
+
+// A product photo that does not load is replaced by its category picture.
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || !img.hasAttribute('data-fallback')) return;
+  img.removeAttribute('data-fallback');
+  img.src = getCatFallbackSvg(img.dataset.cat, img.dataset.pid);
+}, true);
+document.getElementById('retryBtn')?.addEventListener('click', () => initProducts());
