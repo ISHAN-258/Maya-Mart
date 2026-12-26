@@ -165,6 +165,8 @@ function flood_(key, max) {                                              // bots
 }
 function order_(d) {
   if (!/^MM-\d{6}-[A-Z0-9]{4}$/.test(String(d.orderId || ''))) return { ok: false, error: 'bad order id' };
+  var sheet = tab_('Orders'), n = sheet.getLastRow();                    // wahi order dobara aaya (dheema net): dusri baar nahi likhna
+  if (n > 1 && sheet.getRange(Math.max(2, n - 199), 1, Math.min(200, n - 1), 1).getValues().some(function (r) { return r[0] === d.orderId; })) return { ok: true };
   if (flood_('orders', 60)) return { ok: false, error: 'busy' };
   var items = (d.items || []).slice(0, 200).map(function (i) { return '[' + safe_(i.id, 12) + '] ' + safe_(i.title, 120) + ' x' + (parseInt(i.qty, 10) || 0) + (i.price ? ' @' + num_(i.price) : ''); }).join('\n');
   tab_('Orders').appendRow([d.orderId, Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), safe_(d.name, 80), safe_(d.phone, 15), safe_(d.type, 30), safe_(d.address, 300),
