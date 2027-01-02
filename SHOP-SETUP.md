@@ -11,7 +11,7 @@ Setup se pehle bhi panel **demo** mein chalta hai: hisaab sirf usi phone mein re
 1. Nayi khaali Google Sheet banaiye: **Maya Mart Dukan**. (Catalogue wali sheet mein kuch nahi badalna.)
 2. Extensions → Apps Script → purana code hatakar `apps-script/Code.gs` ka poora code paste → Save.
 3. ⚙ Project Settings → Script Properties → Add:
-   - `ADMIN_PASSWORD` = panel ka password (kam se kam 6 akshar)
+   - `ADMIN_PASSWORD` = panel ka password (12 ya zyada akshar)
    - `GEMINI_API_KEY` = zaroori nahi. Daalne par ajeeb tarah se boli baat bhi AI samajhta hai.
 4. Upar function mein `setup` chuniye → Run → permission. Saare tab apne aap ban jayenge.
 5. Deploy → New deployment → Web app → Execute as **Me**, access **Anyone** → Deploy → `/exec` link copy.

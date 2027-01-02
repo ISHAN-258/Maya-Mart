@@ -7,7 +7,7 @@
  *  1. Nayi khaali Google Sheet banaiye, naam "Maya Mart Dukan".
  *  2. Extensions → Apps Script → purana sab hatakar yeh poori file paste → Save.
  *  3. Baayi taraf ⚙ Project Settings → Script Properties → Add:
- *        ADMIN_PASSWORD   =  dukan panel ka password (kam se kam 6 akshar)
+ *        ADMIN_PASSWORD   =  dukan panel ka password (12 ya zyada akshar rakhiye)
  *        GEMINI_API_KEY   =  (chaho to) AI ke liye. Iske bina bhi sab chalta hai.
  *  4. Upar function list mein "setup" chuniye → Run → permission dijiye. Saare tab ban jayenge.
  *  5. Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone → Deploy.
@@ -18,7 +18,10 @@
  */
 
 var OLD_REVIEW_SHEET = '1xulOs9260bRMmtu01dGe92g71JJ2VPamPObIpW3tXog';   // purane reviews yahan se aate hain (setup mein, ek baar)
-var TOKEN_DAYS = 30, MAX_WRONG = 5, LOCK_MIN = 15;
+var FEED_SHEET = '1D_ksWAPlSRWVZgz3kaQi3-k8MygM-wxjZnkYLu1Dum0', FEED_TAB = 'mayamartmau.in';   // website ke rate yahin se aate hain
+// Google yeh nahi batata ki kaun sa phone hai, isliye ginti sabki ek saath hoti hai. Limit kam ho to koi bhi
+// galat password daal-daalkar malik ko bahar rakh sakta hai. Isliye limit zyada hai aur password lamba chahiye.
+var TOKEN_DAYS = 30, MAX_WRONG = 25, LOCK_MIN = 15;
 var AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'];
 var TABS = {
   Bikri:   ['Entry ID', 'Tareekh', 'Samay', 'Marg Code', 'Saamaan', 'Size', 'Qty', 'Rate', 'Amount', 'Payment', 'Grahak', 'Kya bola'],
@@ -150,6 +153,7 @@ function doPost(e) {
   if (!open[d.action] && !isAdmin_(d.token)) return json_({ ok: false, error: 'login' });
   if (d.action === 'samjho') return json_(samjho_(d));                  // AI: no lock while waiting
   if (d.action === 'login') return json_(login_(d.password));
+  if (d.action === 'order') d.rates_ = rates_();                        // rate laate waqt baaki log na rukein
   var fn = { order: order_, review: review_, bikri: bikri_, bikriList: bikriList_, hatao: hatao_, khata: khata_, reviews: reviews_, reviewSet: reviewSet_, orders: orders_, orderSet: orderSet_ }[d.action];
   if (!fn) return json_({ ok: false, error: 'unknown action' });
   var lock = LockService.getScriptLock();
@@ -163,14 +167,47 @@ function flood_(key, max) {                                              // bots
   if (n >= max) return true;
   c.put(key, String(n + 1), 600); return false;
 }
+/** { product id: sabse kam chalu rate }. Na mile to null: order phir bhi likha jata hai. */
+function rates_() {
+  try {
+    var t = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + FEED_SHEET + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(FEED_TAB), { muteHttpExceptions: true }).getContentText();
+    var table = JSON.parse(t.replace(/^[^\(]*\(/, '').replace(/\);\s*$/, '')).table, idc = -1, link = -1, pc = [], out = {};
+    table.cols.forEach(function (c, i) {
+      var l = String(c.label || '').toLowerCase().trim().replace(/[\s\-.]+/g, '_');
+      if (l === 'id') idc = i; else if (l === 'link') link = i; else if (/price|rate/.test(l)) pc.push(i);
+    });
+    table.rows.forEach(function (r) {
+      var v = function (i) { var x = r.c && r.c[i]; return x && x.v != null ? String(x.v).trim() : ''; }, u = v(link);
+      var id = v(idc).replace(/\.0$/, '') || decodeURIComponent((u.match(/[?&]product=([^&#]+)/) || u.match(/([A-Za-z]?\d+)\s*$/) || [])[1] || '');
+      var p = pc.map(function (i) { return parseFloat(v(i).replace(/[^0-9.\-]/g, '')) || 0; }).filter(function (n) { return n > 0; });
+      if (id && p.length && !(id in out)) out[id] = Math.min.apply(null, p);
+    });
+    return out;
+  } catch (err) { console.warn('rate nahi mile: ' + err); return null; }
+}
+/** Jod yahin lagta hai, browser ka bheja total nahi maana jata. Kam rate par nishaan lag jata hai. */
+function bill_(d) {
+  var sum = 0, low = 0, set = {};
+  var lines = (Array.isArray(d.items) ? d.items : []).slice(0, 200).map(function (i) {
+    var qty = Math.max(0, Math.min(9999, parseInt(i.qty, 10) || 0)), price = Math.max(0, num_(i.price)), site = d.rates_ && d.rates_[String(i.id)];
+    sum += qty * price;
+    var bad = site && price > 0 && price < site - 0.01;
+    if (bad) low++;
+    return '[' + safe_(i.id, 12) + '] ' + safe_(i.title, 120) + ' x' + qty + (price ? ' @' + price : '') + (bad ? ' ⚠ site par ₹' + site : '');
+  });
+  tab_('Settings').getDataRange().getDisplayValues().forEach(function (r) { set[r[0]] = Number(r[1]) || 0; });
+  sum = Math.round(sum * 100) / 100;
+  var delivery = d.type === 'Home Delivery' && !(set.free_delivery_above && sum >= set.free_delivery_above) ? set.delivery_charge || 0 : 0;
+  return { items: (low ? '⚠ ' + low + ' rate site se kam hain, pehle milaiye\n' : '') + lines.join('\n'), sum: sum, delivery: delivery, total: sum + delivery };
+}
 function order_(d) {
   if (!/^MM-\d{6}-[A-Z0-9]{4}$/.test(String(d.orderId || ''))) return { ok: false, error: 'bad order id' };
   var sheet = tab_('Orders'), n = sheet.getLastRow();                    // wahi order dobara aaya (dheema net): dusri baar nahi likhna
   if (n > 1 && sheet.getRange(Math.max(2, n - 199), 1, Math.min(200, n - 1), 1).getValues().some(function (r) { return r[0] === d.orderId; })) return { ok: true };
   if (flood_('orders', 60)) return { ok: false, error: 'busy' };
-  var items = (d.items || []).slice(0, 200).map(function (i) { return '[' + safe_(i.id, 12) + '] ' + safe_(i.title, 120) + ' x' + (parseInt(i.qty, 10) || 0) + (i.price ? ' @' + num_(i.price) : ''); }).join('\n');
+  var b = bill_(d);
   tab_('Orders').appendRow([d.orderId, Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), safe_(d.name, 80), safe_(d.phone, 15), safe_(d.type, 30), safe_(d.address, 300),
-    d.priceMode === 'wholesale' ? 'Wholesale' : 'Retail', safe_(d.payment, 30), items.slice(0, 40000), num_(d.subtotal), num_(d.delivery), num_(d.total), 'Pending']);
+    d.priceMode === 'wholesale' ? 'Wholesale' : 'Retail', safe_(d.payment, 30), b.items.slice(0, 40000), b.sum, b.delivery, b.total, 'Pending']);
   return { ok: true };
 }
 function review_(d) {
